@@ -101,10 +101,12 @@ small{color:#888;font-size:13px;display:block;margin-top:12px;line-height:1.5}
 <script>
 {
 const COLORS=['#e8eef5','#8fb8ff','#4fd1c5','#7be08f','#ffc94a','#ff9a3c'];
-const DEF={c:COLORS[0],fmt:'24',sec:false,dt:true,day:80,nt:20,ns:'22:00',ne:'06:30',al:'',boost:0,loc:null,u:'c',f7:true};
+const DEF={c:COLORS[0],fmt:'24',sec:false,dt:true,day:80,nt:20,ns:'22:00',ne:'06:30',al:'',boost:0,loc:null,u:'c',f7:true,wxOff:false};
+const HOME={name:'Oudtshoorn, Western Cape, South Africa',lat:-33.6,lon:22.2};
 let S={...DEF};
 try{S={...DEF,...JSON.parse(localStorage.getItem('nsclock')||'{}')}}catch(e){}
 if(!COLORS.includes(S.c))S.c=DEF.c;
+if(!S.loc&&!S.wxOff)S.loc=HOME;
 const save=()=>{try{localStorage.setItem('nsclock',JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 const tEl=$('time'),dEl=$('date'),aEl=$('alarm'),wrap=$('wrap'),dlg=$('dlg');
@@ -212,7 +214,7 @@ async function getWx(){
   }catch(e){}
   showWx();
 }
-function setLoc(loc){S.loc=loc;save();W=null;wxs.textContent=loc?'Showing weather for '+loc.name:'Weather off';getWx()}
+function setLoc(loc){S.loc=loc;S.wxOff=!loc;save();W=null;wxs.textContent=loc?'Showing weather for '+loc.name:'Weather off';getWx()}
 async function find(){
   const q=$('city').value.trim();if(!q)return;
   wxs.textContent='Searching…';
