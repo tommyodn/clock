@@ -1,0 +1,54 @@
+name: Update weather
+
+# Every hour GitHub fetches the Oudtshoorn forecast, saves it as weather.json
+# next to the clock, and republishes the site. The phone then only has to
+# talk to github.io, never to the weather service.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  weather:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Fetch Oudtshoorn weather
+        run: |
+          curl -fsS --retry 3 --retry-delay 10 -o weather.json \
+            "https://api.open-meteo.com/v1/forecast?latitude=-33.6&longitude=22.2&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=8&timezone=auto"
+          head -c 300 weather.json; echo
+
+      - name: Save weather.json in the repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add weather.json
+          if git commit -m "Update weather"; then
+            git pull --rebase
+            git push
+          fi
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+
+      - id: deployment
+        uses: actions/deploy-pages@v5
