@@ -14,19 +14,20 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:#000;color:var(--c);font:16px/1.4 Outfit,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;cursor:default}
-#face{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);opacity:var(--dim);transition:opacity 1.2s}
+#face{position:fixed;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);opacity:var(--dim);transition:opacity 1.2s}
 #wrap{transition:transform 2s ease;text-align:center}
-#time{font-weight:600;font-size:min(30vw,62vh);line-height:.95;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 0 .12em color-mix(in srgb,var(--c) 40%,transparent)}
+#time{font-weight:600;font-size:28vw;font-size:min(30vw,62vh);line-height:.95;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 0 .12em color-mix(in srgb,var(--c) 40%,transparent)}
 #time .ap{font-size:.18em;font-weight:500;letter-spacing:.02em;margin-left:.25em;vertical-align:.25em}
 #time .s{font-size:.3em;font-weight:500;opacity:.6;margin-left:.15em}
-#date{font-weight:500;font-size:max(18px,min(5vw,7vh));opacity:.7;margin-top:.4em}
-#wx{font-weight:500;font-size:max(17px,min(4.4vw,6vh));opacity:.75;margin-top:.35em;font-variant-numeric:tabular-nums}
+#date{font-weight:500;font-size:4.5vw;font-size:max(18px,min(5vw,7vh));opacity:.7;margin-top:.4em}
+#wx{font-weight:500;font-size:4vw;font-size:max(17px,min(4.4vw,6vh));opacity:.75;margin-top:.35em;font-variant-numeric:tabular-nums}
 #wx:empty{display:none}
 #wx .lo{opacity:.6}
-body.fc #time{font-size:min(22vw,42vh)}
-#fc{display:flex;justify-content:center;gap:max(6px,min(2.4vw,22px));margin-top:.9em;font-size:max(13px,min(2.5vw,3.6vh));font-variant-numeric:tabular-nums;line-height:1.25}
+body.fc #time{font-size:20vw;font-size:min(22vw,42vh)}
+#fc{display:flex;justify-content:center;margin-top:.9em;font-size:2.4vw;font-size:max(13px,min(2.5vw,3.6vh));font-variant-numeric:tabular-nums;line-height:1.25}
 #fc:empty{display:none}
-#fc div{display:flex;flex-direction:column;align-items:center;min-width:2.6em;opacity:.8}
+#fc div{display:flex;flex-direction:column;align-items:center;min-width:2.6em;opacity:.8;margin:0 1.1vw}
+#wx .err{font-size:.75em;opacity:.6}
 #fc div:first-child{opacity:1}
 #fc b{font-weight:600}
 #fc .i{font-size:1.35em;line-height:1.3}
@@ -45,18 +46,21 @@ h2{margin:0 0 14px;font-weight:400;font-size:22px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #222;flex-wrap:wrap}
 .row:last-of-type{border:0}
 label{font-size:16px}
-.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw{display:flex;flex-wrap:wrap}
+.sw button{margin:0 8px 6px 0}
 .sw button{width:44px;height:44px;border-radius:50%;border:2px solid transparent;cursor:pointer}
 .sw button[aria-pressed=true]{border-color:#fff}
 select,input[type=text],input[type=time]{font:16px Outfit,system-ui,sans-serif;background:#222;color:#eee;border:1px solid #333;border-radius:10px;padding:8px 10px;min-height:44px}
 input[type=checkbox]{width:24px;height:24px;accent-color:#8fb8ff}
 input[type=range]{width:160px;accent-color:#8fb8ff}
-.loc{display:flex;gap:8px;width:100%}
+.loc{display:flex;width:100%}
+.loc input{margin-right:8px}
+.mini{margin:8px 8px 0 0}
 .loc input{flex:1}
 .loc button,.mini{min-height:44px;padding:0 14px;border-radius:10px;border:0;background:#2a2a2a;color:#eee;font:15px Outfit,system-ui,sans-serif;cursor:pointer}
 #wxs{font-size:14px;color:#9a9a9a;width:100%}
-.btns{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
-.btns button{flex:1;min-height:46px;border-radius:12px;border:0;font:16px Outfit,system-ui,sans-serif;cursor:pointer;background:#2a2a2a;color:#eee}
+.btns{display:flex;margin-top:16px;flex-wrap:wrap}
+.btns button{flex:1;margin:0 5px;min-height:46px;border-radius:12px;border:0;font:16px Outfit,system-ui,sans-serif;cursor:pointer;background:#2a2a2a;color:#eee}
 .btns .pri{background:#eee;color:#000}
 small{color:#888;font-size:13px;display:block;margin-top:12px;line-height:1.5}
 @media(prefers-reduced-motion:reduce){#wrap,#face{transition:none}}
@@ -95,7 +99,7 @@ small{color:#888;font-size:13px;display:block;margin-top:12px;line-height:1.5}
     <select id="un"><option value="c">°C</option><option value="f">°F</option></select></div>
   <div class="row"><label for="al">Show alarm time (reminder only)</label><input type="time" id="al"></div>
   <div class="btns"><button id="fs">Full screen</button><button class="pri" id="done">Done</button></div>
-  <small>Screen stays on while this page is open where the browser allows it. If it still turns off, switch on Developer options → Stay awake on the phone. The clock drifts a little every minute so the screen doesn't burn in. The alarm time is a reminder only: the page can't ring. Weather comes from Open-Meteo and updates every 20 minutes.</small>
+  <small>Screen stays on while this page is open where the browser allows it. If it still turns off, switch on Developer options → Stay awake on the phone. The clock drifts a little every minute so the screen doesn't burn in. The alarm time is a reminder only: the page can't ring. Weather comes from Open-Meteo and updates every 20 minutes.<br><span id="ua"></span></small>
 </dialog>
 
 <script>
@@ -182,11 +186,11 @@ $('fs').addEventListener('click',()=>{dlg.close();fullscreen()});
 /* weather (Open-Meteo, no key needed) */
 const wxEl=$('wx'),wxs=$('wxs'),fcEl=$('fc');
 const ICON=c=>c===0?'☀':c<=2?'⛅':c===3?'☁':c<=48?'🌫':c<=57?'🌦':c<=67?'🌧':c<=77?'❄':c<=82?'🌧':c<=86?'❄':'⛈';
-let W=null;try{W=JSON.parse(localStorage.getItem('nsclock_wx')||'null')}catch(e){}
+let W=null,wxErr='';try{W=JSON.parse(localStorage.getItem('nsclock_wx')||'null')}catch(e){}
 function showWx(){
   wxEl.textContent='';fcEl.innerHTML='';document.body.classList.remove('fc');
-  if(!S.loc||!W||W.key!==S.loc.lat+','+S.loc.lon+S.u)return;
-  if(Date.now()-W.at>3*3600e3)return; /* too old to trust */
+  const ok=S.loc&&W&&W.key===S.loc.lat+','+S.loc.lon+S.u&&Date.now()-W.at<3*3600e3;
+  if(!ok){if(S.loc&&wxErr){const e=document.createElement('span');e.className='err';e.textContent='Weather unavailable ('+wxErr+')';wxEl.append(e)}return}
   const r=n=>Math.round(n)+'°';
   wxEl.append((W.day===0&&W.code<=1?'☾':ICON(W.code))+' '+r(W.t)+'  ');
   const lo=document.createElement('span');lo.className='lo';
@@ -206,12 +210,13 @@ async function getWx(){
     const u='https://api.open-meteo.com/v1/forecast?latitude='+S.loc.lat+'&longitude='+S.loc.lon+
       '&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=8&timezone=auto'+
       (S.u==='f'?'&temperature_unit=fahrenheit':'');
-    const j=await (await fetch(u)).json();
+    const res=await fetch(u);if(!res.ok)throw new Error('server said '+res.status);
+    const j=await res.json();wxErr='';
     W={key:S.loc.lat+','+S.loc.lon+S.u,at:Date.now(),t:j.current.temperature_2m,code:j.current.weather_code,day:j.current.is_day,
-       hi:j.daily.temperature_2m_max[0],lo:j.daily.temperature_2m_min[0],rain:j.daily.precipitation_probability_max[0]??0,
-       days:j.daily.time.map((d,i)=>({d,c:j.daily.weather_code[i],hi:j.daily.temperature_2m_max[i],lo:j.daily.temperature_2m_min[i],p:j.daily.precipitation_probability_max[i]??0}))};
+       hi:j.daily.temperature_2m_max[0],lo:j.daily.temperature_2m_min[0],rain:j.daily.precipitation_probability_max[0]||0,
+       days:j.daily.time.map((d,i)=>({d,c:j.daily.weather_code[i],hi:j.daily.temperature_2m_max[i],lo:j.daily.temperature_2m_min[i],p:j.daily.precipitation_probability_max[i]||0}))};
     try{localStorage.setItem('nsclock_wx',JSON.stringify(W))}catch(e){}
-  }catch(e){}
+  }catch(e){wxErr=String(e&&e.message||e)}
   showWx();
 }
 function setLoc(loc){S.loc=loc;S.wxOff=!loc;save();W=null;wxs.textContent=loc?'Showing weather for '+loc.name:'Weather off';getWx()}
@@ -239,6 +244,7 @@ $('f7').addEventListener('input',e=>{S.f7=e.target.checked;save();showWx()});
 $('un').addEventListener('input',e=>{S.u=e.target.value;save();W=null;getWx()});
 setInterval(getWx,20*60e3);
 
+$('ua').textContent='Browser: '+((navigator.userAgent.match(/(SamsungBrowser|Chrome|Firefox|Version)\/[\d.]+/g)||[navigator.userAgent]).join(' '));
 showUI();wake();tick();showWx();getWx();
 }
 </script>
