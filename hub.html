@@ -38,7 +38,7 @@
   #date { font-size: 19px; opacity: .85; line-height: 1.2; }
   #weather { font-size: 21px; text-align: right; line-height: 1.25; }
   #weather small { display: block; font-size: 15px; opacity: .8; }
-  #sync { width: 14px; height: 14px; border-radius: 7px; background: #888; margin-left: 18px; }
+  #sync { width: 22px; height: 22px; border-radius: 11px; background: #888; margin-left: 18px; border: 4px solid #23403b; }
   #sync.ok { background: #5fd38d; } #sync.wait { background: #f0b429; } #sync.err { background: #ef5350; }
 
   /* views */
@@ -290,6 +290,7 @@ var cfg = load('hub.cfg', null);
 var EMPTY = { people: [], buttons: [], latest: {}, recent: [], shopping: [], notes: [] };
 var state = load('hub.state', null) || JSON.parse(JSON.stringify(EMPTY));
 var queue = load('hub.queue', []);
+queue.forEach(function (op) { if (!op.opId) op.opId = newId(); });   // changes saved by the first version
 var busy = false, fails = 0, retryT = null, lastErr = '';
 
 function applyLocal(st, op) {
@@ -335,6 +336,7 @@ function setServerState(s) {
 
 function act(op) {
   op.at = op.at || now();
+  op.opId = newId();   // the server lists the opIds it has applied, so we know what arrived
   applyLocal(state, op);
   queue.push(op);
   save('hub.queue', queue);
@@ -343,54 +345,85 @@ function act(op) {
   flush();
 }
 
-function request(method, payload, cb) {
+// Apps Script always answers through a redirect to script.googleusercontent.com, and
+// Safari 9 refuses cross-site XMLHttpRequests that get redirected. So the hub avoids
+// XMLHttpRequest for Google entirely:
+//   reading: a <script> tag (JSONP), which may follow redirects freely;
+//   sending: a hidden form posted into a hidden iframe. The reply can't be read, so we
+//            then read the state, which lists the opIds the server has applied.
+
+var cbN = 0;
+function jsonp(cb) {
   if (!cfg) { cb('not set up'); return; }
-  var x = new XMLHttpRequest(), done = false;
-  var url = cfg.api, body = null;
-  if (method === 'GET') {
-    url += (url.indexOf('?') < 0 ? '?' : '&') + 'key=' + encodeURIComponent(cfg.key) + '&t=' + now();
-    if (payload) url += '&d=' + encodeURIComponent(JSON.stringify(payload));
-  } else {
-    payload.key = cfg.key;
-    body = JSON.stringify(payload);
-  }
-  var timer = setTimeout(function () { if (done) return; done = true; try { x.abort(); } catch (e) {} cb('timeout'); }, 30000);
-  x.onreadystatechange = function () {
-    if (x.readyState !== 4 || done) return;
+  var name = 'hubCb' + (++cbN) + '_' + now(), s = document.createElement('script'), done = false;
+  var timer = setTimeout(function () { finish('timeout'); }, 30000);
+  function finish(err, r) {
+    if (done) return;
     done = true; clearTimeout(timer);
-    if (x.status !== 200) { cb('http ' + x.status); return; }
-    var r; try { r = JSON.parse(x.responseText); } catch (e) { cb('bad reply'); return; }
-    if (!r.ok) { cb(r.error || 'error'); return; }
-    cb(null, r);
-  };
-  try {
-    x.open(method, url, true);
-    if (body) x.setRequestHeader('Content-Type', 'text/plain;charset=utf-8');
-    x.send(body);
-  } catch (e) { done = true; clearTimeout(timer); cb('send failed'); }
+    window[name] = function () {};        // a late reply must not throw
+    if (s.parentNode) s.parentNode.removeChild(s);
+    cb(err, r);
+  }
+  window[name] = function (r) { if (!r || !r.ok) finish((r && r.error) || 'bad reply'); else finish(null, r); };
+  s.onerror = function () { finish('no connection'); };
+  s.src = cfg.api + (cfg.api.indexOf('?') < 0 ? '?' : '&') + 'key=' + encodeURIComponent(cfg.key) +
+          '&callback=' + name + '&t=' + now();
+  document.body.appendChild(s);
+}
+
+var postN = 0;
+function postForm(payload, cb) {
+  var name = 'hubPost' + (++postN), sent = false, done = false;
+  var ifr = document.createElement('iframe');
+  ifr.name = name;
+  ifr.style.display = 'none';
+  var f = document.createElement('form');
+  f.method = 'POST'; f.action = cfg.api; f.target = name; f.style.display = 'none';
+  f.setAttribute('accept-charset', 'UTF-8');
+  var inp = document.createElement('input');
+  inp.type = 'hidden'; inp.name = 'payload'; inp.value = JSON.stringify(payload);
+  f.appendChild(inp);
+  var timer = setTimeout(finish, 30000);
+  function send() { if (sent) return; sent = true; f.submit(); }
+  function finish() {
+    if (done) return;
+    done = true; clearTimeout(timer);
+    setTimeout(function () {
+      if (f.parentNode) f.parentNode.removeChild(f);
+      if (ifr.parentNode) ifr.parentNode.removeChild(ifr);
+    }, 2000);
+    cb();
+  }
+  // The empty frame fires one "load" of its own (at once in some browsers, later in
+  // others). Post only after that, and only from a separate tick, so the form is
+  // already in the page; the next load is Google's reply.
+  function ready() { if (!sent) setTimeout(send, 0); }
+  ifr.onload = function () { if (!sent) ready(); else finish(); };
+  document.body.appendChild(f);
+  document.body.appendChild(ifr);
+  setTimeout(ready, 300);
 }
 
 function flush() {
   if (busy || !cfg || !queue.length) { renderSync(); return; }
   busy = true; renderSync();
   var sending = queue.slice(0, 15);
-  request('POST', { ops: sending }, function (err, res) {
-    if (err && err !== 'bad key') {
-      // Some old browsers lose POST replies across Google's redirect: retry small changes as GET.
-      var small = encodeURIComponent(JSON.stringify({ ops: sending })).length < 1500;
-      if (small) { request('GET', { ops: sending }, done); return; }
-    }
-    done(err, res);
+  postForm({ key: cfg.key, ops: sending }, function () {
+    setTimeout(function () {
+      jsonp(function (err, res) {
+        busy = false;
+        if (err) { failed(err); return; }
+        var applied = {};
+        (res.applied || []).forEach(function (id) { applied[id] = 1; });
+        queue = queue.filter(function (op) { return !applied[op.opId]; });
+        save('hub.queue', queue);
+        setServerState(res);
+        if (sending.some(function (op) { return !applied[op.opId]; })) { failed('change not saved yet'); return; }
+        fails = 0; lastErr = '';
+        if (queue.length) flush(); else renderSync();
+      });
+    }, 400);
   });
-  function done(err, res) {
-    busy = false;
-    if (err) { failed(err); return; }
-    fails = 0; lastErr = '';
-    queue.splice(0, sending.length);
-    save('hub.queue', queue);
-    setServerState(res);
-    if (queue.length) flush(); else renderSync();
-  }
 }
 
 function failed(err) {
@@ -403,7 +436,7 @@ function pull() {
   if (busy || !cfg) return;
   if (queue.length) { flush(); return; }
   busy = true; renderSync();
-  request('GET', null, function (err, res) {
+  jsonp(function (err, res) {
     busy = false;
     if (err) { failed(err); return; }
     fails = 0; lastErr = '';
@@ -886,6 +919,10 @@ $('alarmStop').addEventListener('click', function () {
   save('hub.timers', timers); stopAlarm(); renderAll();
 }, false);
 $('dim').addEventListener('click', function () { wakeUntil = now() + 120000; tick(); }, false);
+$('sync').addEventListener('click', function () {
+  toast(cfg ? esc($('sync').title) + (fails ? ' &middot; retrying' : '') : 'Not connected: open your setup link on this device.');
+  if (fails) { fails = 0; if (queue.length) flush(); else pull(); }
+}, false);
 ['touchend', 'click'].forEach(function (ev) { document.addEventListener(ev, unlockAudio, false); });
 
 // stop the whole page bouncing when dragged (keep scrolling inside lists)
