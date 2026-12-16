@@ -24,8 +24,8 @@
   button { cursor: pointer; }
   /* iOS Safari only sends taps on plain elements up to the page's click listener
      when they look clickable, so every tappable thing gets cursor: pointer. */
-  [data-go], [data-btn], [data-shop], [data-quick], [data-note], [data-preset], [data-adj],
-  [data-plus], [data-stop], [data-person], [data-sw], [data-pen], [data-close], [data-station], [data-m], [data-list], [data-dev], [data-spwho],
+  [data-go], [data-btn], [data-shop], [data-quick], [data-star], [data-qdel], [data-qnew], #quickEdit, [data-td], [data-tdi], [data-tdadd], #tdTypes .chip, #tdSub .chip, [data-note], [data-preset], [data-adj],
+  [data-plus], [data-stop], [data-person], [data-sw], [data-pen], [data-close], [data-station], [data-m], [data-list], [data-dev], [data-spwho], #show, #show *,
   .tile, .tab, .card, .chip, .item, .note, .preset, .person, .sw, #ov, #dim, #sync, #ov * { cursor: pointer; }
 
   .fx { display: -webkit-box; display: -webkit-flex; display: flex; }
@@ -38,12 +38,23 @@
   #app { position: absolute; top: 0; left: 0; right: 0; bottom: 0; }
 
   /* top bar */
-  #top { height: 74px; padding: 0 24px; background: #23403b; color: #fff; }
-  #time { font-size: 44px; font-weight: 300; letter-spacing: 1px; margin-right: 18px; }
-  #date { font-size: 19px; opacity: .85; line-height: 1.2; }
+  #top { height: 150px; color: #fff; position: relative; overflow: hidden;
+         background: #26313d; background: -webkit-linear-gradient(top, #4a5a6b, #1d252e); background: linear-gradient(to bottom, #4a5a6b, #1d252e);
+         box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+  /* flip clock */
+  #clockW { width: 232px; padding: 14px 0 0 20px; -webkit-flex-shrink: 0; flex-shrink: 0; }
+  .fl { position: relative; width: 94px; height: 100px; margin-right: 8px; border-radius: 10px; text-align: center;
+        font-size: 74px; font-weight: 700; line-height: 100px; color: #f2f2f2; letter-spacing: -1px;
+        background: #2b2f34; background: -webkit-linear-gradient(top, #50565e 0%, #31363c 49%, #16191c 51%, #25292e 100%);
+        background: linear-gradient(to bottom, #50565e 0%, #31363c 49%, #16191c 51%, #25292e 100%);
+        box-shadow: 0 3px 7px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.15); text-shadow: 0 2px 3px rgba(0,0,0,.5); }
+  .fl:after { content: ''; position: absolute; left: 0; right: 0; top: 49%; height: 2px; background: rgba(0,0,0,.65); }
+  #date { font-size: 15px; font-weight: 700; color: #8fe36b; margin-top: 8px; letter-spacing: .5px; text-transform: uppercase; }
   #weather { font-size: 21px; text-align: right; line-height: 1.25; }
+  .wxi { vertical-align: middle; display: inline-block; }
+  #weather .wxi { margin: -6px 0 -4px; }
   #weather small { display: block; font-size: 15px; opacity: .8; }
-  #sync { width: 22px; height: 22px; border-radius: 11px; background: #888; margin-left: 18px; border: 4px solid #23403b; }
+  #sync { z-index: 2; position: absolute; right: 6px; top: 6px; width: 12px; height: 12px; border-radius: 9px; background: #888; border: 3px solid #1d252e; }
   #sync.ok { background: #5fd38d; } #sync.wait { background: #f0b429; } #sync.err { background: #ef5350; }
 
   /* views */
@@ -55,7 +66,8 @@
   #tabs { height: 78px; background: #fff; border-top: 1px solid #ddd5c7; }
   .tab { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; text-align: center; font-size: 17px; color: #777;
          padding-top: 10px; position: relative; }
-  .tab .ti { font-size: 30px; display: block; line-height: 36px; }
+  .tab .ti { display: block; height: 46px; margin-top: -3px; }
+  .tab .ti .aico { display: block; margin: 0 auto; }
   .tab.on { color: #23403b; font-weight: 600; }
   .tab.on:after { content: ""; position: absolute; top: 0; left: 30%; right: 30%; height: 4px;
                   background: #2f8f7f; border-radius: 0 0 4px 4px; }
@@ -64,7 +76,31 @@
 
   /* home: log tiles */
   #tiles { margin: -6px; padding-bottom: 10px; -webkit-align-content: flex-start; align-content: flex-start; }
-  .tile { width: 190px; height: 150px; margin: 6px; background: #fff; border-radius: 16px; padding: 14px 14px 10px;
+  /* weather panel on Home */
+  #fc { height: 150px; }
+  .wnow { width: 262px; padding: 14px 10px 12px 16px; border-left: 1px solid rgba(255,255,255,.1); position: relative; -webkit-flex-shrink: 0; flex-shrink: 0; }
+  .wnow .place { font-size: 22px; font-weight: 700; line-height: 1.1; text-shadow: 0 1px 3px rgba(0,0,0,.4); }
+  .wnow .region { font-size: 14px; opacity: .75; }
+  .wnow .wdate { font-size: 15px; font-weight: 700; color: #8fe36b; margin-top: 3px; letter-spacing: .5px; }
+  .wnow .cond { font-size: 17px; margin-top: 2px; opacity: .9; }
+  .wnow .big { position: absolute; right: 14px; top: 10px; text-align: right; }
+  .wnow .temp { font-size: 52px; font-weight: 300; line-height: 1; text-shadow: 0 2px 4px rgba(0,0,0,.4); }
+  .wnow .hl { font-size: 18px; margin-top: 2px; }
+  .wnow .hl span { opacity: .65; }
+  .wnow .icon { position: absolute; left: 14px; top: 64px; width: 76px; height: 76px; }
+  .wnow .icon .wxi, .wday .ic .wxi { display: block; margin: 0 auto; }
+  .wdays { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; background: rgba(0,0,0,.28); }
+  .wday { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; text-align: center; padding-top: 12px; border-left: 1px solid rgba(255,255,255,.1); }
+  .wday.today { background: rgba(255,255,255,.08); }
+  .wday .dn { font-size: 16px; font-weight: 700; letter-spacing: .5px; }
+  .wday.we .dn { color: #7cc4ff; }
+  .wday .dd { font-size: 13px; opacity: .6; }
+  .wday .ic { height: 42px; margin-top: 2px; }
+  .wday .hi { font-size: 18px; font-weight: 700; }
+  .wday .lo { font-size: 15px; opacity: .6; }
+  .wday .rn { font-size: 12px; color: #8cc8ff; height: 15px; }
+  #homeRow { min-height: 0; }
+  .tile { width: 190px; height: 141px; margin: 6px; background: #fff; border-radius: 16px; padding: 14px 14px 10px;
           border: 3px solid transparent; box-shadow: 0 1px 3px rgba(0,0,0,.08); text-align: center; position: relative; }
   .tile:active { background: #e9f5f2; }
   .tile .em { font-size: 44px; line-height: 52px; }
@@ -96,6 +132,36 @@
   .box { width: 34px; height: 34px; border: 3px solid #2f8f7f; border-radius: 9px; margin-right: 16px;
          text-align: center; line-height: 28px; font-size: 22px; color: #fff; -webkit-flex-shrink: 0; flex-shrink: 0; }
   .item.done { color: #aaa; text-decoration: line-through; }
+  /* to-dos */
+  .chip.on { background: #2f8f7f; color: #fff; border-color: #2f8f7f; }
+  .tdcol { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; min-width: 0; background: #fff; border-radius: 16px; padding: 12px 12px 8px;
+           margin-right: 10px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .tdcol:last-child { margin-right: 0; }
+  .tdcol.home { -webkit-box-flex: 0; -webkit-flex: none; flex: none; width: 47%; width: calc(50% - 6px); margin: 0 12px 12px 0; box-sizing: border-box; }
+  .tdcol.home:nth-child(2n), .tdcol.home:last-child { margin-right: 0; }
+  .tdcol.home .td { font-size: 19px; }
+  .tdcol.home .td .box { width: 32px; height: 32px; line-height: 28px; }
+  .tdh { font-size: 19px; font-weight: 700; margin-bottom: 8px; }
+  .tdh .av { width: 36px; height: 36px; border-radius: 18px; color: #fff; text-align: center; line-height: 36px; font-size: 18px; margin-right: 9px; }
+  .tdplus { width: 36px; height: 36px; border-radius: 18px; background: #e8e1d4; color: #23403b; text-align: center; line-height: 34px; font-size: 26px; font-weight: 400; }
+  .td { padding: 8px 0; border-top: 1px solid #efe9de; font-size: 17px; }
+  .td .box { width: 28px; height: 28px; border-width: 3px; margin-right: 10px; -webkit-flex-shrink: 0; flex-shrink: 0; line-height: 24px; font-size: 18px; }
+  .td .tx { line-height: 1.25; word-wrap: break-word; }
+  .td .lt { font-size: 13px; color: #888; margin-top: 2px; }
+  .td.late .tx, .td.late .lt { color: #c0392b; }
+  .td.late .box { border-color: #e0583e; }
+  .td.done .tx { color: #aaa; text-decoration: line-through; }
+  .td.done .box { background: #2f8f7f; color: #fff; }
+  .td.up { padding-left: 2px; }
+  .td.up .tx { color: #555; }
+  .td .who { width: 24px; height: 24px; border-radius: 12px; color: #fff; font-size: 13px; font-weight: 700; text-align: center; line-height: 24px; margin-left: 8px; -webkit-flex-shrink: 0; flex-shrink: 0; }
+  .tdlater { font-size: 13px; font-weight: 700; color: #999; text-transform: uppercase; letter-spacing: .5px; margin: 12px 0 2px; }
+  #homeTodo .td:first-child { border-top: 0; }
+  .star { font-size: 26px; color: #c9bfae; padding: 0 8px 0 16px; line-height: 1; }
+  .star.on { color: #f0b400; }
+  .chip.del { background: #fff1ee; color: #c0392b; border-color: #f3c2b8; }
+  .chip.new { background: #2f8f7f; color: #fff; }
+  #quickEdit { float: right; font-size: 16px; font-weight: 600; color: #2f8f7f; padding: 4px 2px; }
   .item.done .box { background: #2f8f7f; }
 
   /* notes */
@@ -178,6 +244,18 @@
   #alarm h1 { font-size: 64px; margin: 0 0 30px; }
   #alarm button { font-size: 34px; padding: 22px 70px; border-radius: 20px; border: 0; background: #fff; color: #b83a24; font-weight: 700; }
   #dim { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: #000; opacity: .62; z-index: 25; display: none; }
+  #dim.black { opacity: 1; }
+
+  /* photo slideshow */
+  #show { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: #000; z-index: 24; display: none; overflow: hidden; }
+  #show .ph { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background-color: #000; background-repeat: no-repeat;
+              background-position: center center; background-size: contain; opacity: 0;
+              -webkit-transition: opacity 1.5s; transition: opacity 1.5s; }
+  #show .ph.on { opacity: 1; }
+  #phDate, #phClock { position: absolute; bottom: 18px; color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.9); }
+  #phDate { left: 26px; font-size: 24px; }
+  #phClock { right: 26px; text-align: right; font-size: 44px; font-weight: 300; line-height: 1; }
+  #phClock small { display: block; font-size: 19px; margin-top: 4px; }
   #setupmsg { background: #fff4d6; color: #6b4f00; padding: 10px 20px; font-size: 17px; display: none; }
 
   /* phones: stack the home columns */
@@ -194,23 +272,30 @@
 </head>
 <body>
 <div id="app" class="fx col">
-  <div id="top" class="fx mid">
-    <div id="time">--:--</div>
-    <div id="date" class="grow"></div>
-    <div id="weather"></div>
+  <div id="top" class="fx">
+    <div id="clockW"><div class="fx"><div class="fl" id="fH">--</div><div class="fl" id="fM">--</div></div><div id="date"></div></div>
+    <div id="fc" class="fx grow"></div>
+    <div id="weather" style="display:none"></div>
     <div id="sync" title="sync"></div>
   </div>
   <div id="setupmsg">Not connected to the Google Sheet yet. Open your setup link once on this device. Changes are saved on this device until then.</div>
 
   <!-- HOME -->
-  <div id="home" class="view grow on">
-    <div class="grow scroll"><div id="tiles" class="fx wrap"></div></div>
+  <div id="home" class="view grow col on">
+    <div id="homeRow" class="fx grow">
+    <div class="grow scroll">
+      <div class="fx mid" style="margin-bottom:10px"><h2 class="grow" style="margin:0">Today&rsquo;s to-dos <span id="todoCount" style="color:#2f8f7f;font-size:17px;margin-left:6px"></span></h2>
+        <button class="btn" data-tdadd="" style="padding:9px 16px;font-size:17px">+ Add to-do</button></div>
+      <div id="homeTd" class="fx wrap" style="-webkit-align-items:flex-start;align-items:flex-start"></div>
+      <div id="homeTdFree" class="muted" style="margin-top:4px"></div>
+    </div>
     <div id="side" class="scroll">
       <div class="card" data-go="shop"><h3>Shopping <span id="shopCount"></span></h3><div id="homeShop"></div></div>
       <div class="card" id="homeMusicCard" style="display:none"><h3 data-go="music">Spotify</h3><div id="homeMusic"></div></div>
       <div class="card" id="homeRadioCard" style="display:none"><h3>Radio</h3><div id="homeRadio"></div></div>
       <div class="card" id="homeTimersCard" data-go="timers" style="display:none"><h3>Timers</h3><div id="homeTimers"></div></div>
       <div class="card" data-go="notes"><h3>Latest note</h3><div id="homeNote"></div></div>
+    </div>
     </div>
   </div>
 
@@ -223,11 +308,20 @@
     <div id="shopL" class="fx grow">
       <div class="grow scroll" id="shopList"></div>
       <div style="width:300px;margin-left:20px" class="scroll">
-        <h2>Quick add</h2>
+        <h2>Quick add <span id="quickEdit">Edit</span></h2>
         <div id="quick"></div>
         <button id="shopClear" class="btn ghost" style="margin-top:14px">Clear ticked items</button>
       </div>
     </div>
+  </div>
+
+  <!-- TO-DO -->
+  <div id="todo" class="view grow col">
+    <div class="fx mid" style="margin-bottom:12px">
+      <h2 class="grow" style="margin:0">To-do</h2>
+      <button class="btn" data-tdadd="">+ Add to-do</button>
+    </div>
+    <div class="grow scroll"><div id="tdCols" class="fx" style="-webkit-align-items:flex-start;align-items:flex-start"></div></div>
   </div>
 
   <!-- NOTES -->
@@ -323,6 +417,7 @@
   <div id="tabs" class="fx">
     <div class="tab on" data-go="home"><span class="ti">&#127968;</span>Home</div>
     <div class="tab" data-go="shop"><span class="ti">&#128221;</span>Shopping<span class="badge" id="bShop" style="display:none"></span></div>
+    <div class="tab" data-go="todo"><span class="ti">&#9989;</span>To-do<span class="badge" id="bTodo" style="display:none"></span></div>
     <div class="tab" data-go="notes"><span class="ti">&#128204;</span>Notes</div>
     <div class="tab" data-go="music"><span class="ti">&#127925;</span>Spotify</div>
     <div class="tab" data-go="radio"><span class="ti">&#128251;</span>Radio<span class="badge" id="bRad" style="display:none;background:#2f8f7f">&#9654;</span></div>
@@ -332,13 +427,14 @@
 <div id="ov"></div>
 <div id="toast"><div class="grow" id="toastTx"></div><button id="toastBtn">Undo</button></div>
 <div id="alarm" class="col mid"><div style="margin:auto"><h1 id="alarmTx"></h1><button id="alarmStop">Stop</button></div></div>
+<div id="show"><div class="ph" id="ph0"></div><div class="ph" id="ph1"></div><div id="phDate"></div><div id="phClock"></div></div>
 <div id="dim"></div>
 
 <script>
 (function () {
 'use strict';
 
-var VERSION = '7';   // keep in step with version.txt
+var VERSION = '15';   // keep in step with version.txt
 
 // ---------------- helpers ----------------
 function $(id) { return document.getElementById(id); }
@@ -374,7 +470,7 @@ var cfg = load('hub.cfg', null);
 })();
 
 // ---------------- data + sync ----------------
-var EMPTY = { people: [], buttons: [], latest: {}, recent: [], shopping: [], notes: [] };
+var EMPTY = { people: [], buttons: [], latest: {}, recent: [], shopping: [], notes: [], quick: null, todos: [] };
 var state = load('hub.state', null) || JSON.parse(JSON.stringify(EMPTY));
 var queue = load('hub.queue', []);
 queue.forEach(function (op) { if (!op.opId) op.opId = newId(); });   // changes saved by the first version
@@ -404,6 +500,21 @@ function applyLocal(st, op) {
     st.shopping.forEach(function (s) { if (s.id === op.id) s.done = op.done ? op.at : 0; });
   } else if (op.op === 'shopClear') {
     st.shopping = st.shopping.filter(function (s) { return !s.done; });
+  } else if (op.op === 'todoAdd') {
+    st.todos = st.todos || [];
+    for (i = 0; i < st.todos.length; i++) if (st.todos[i].id === op.id) return;
+    st.todos.push({ id: op.id, text: op.text, who: op.who, type: op.type, days: op.days || '', date: op.date || '', doneFor: '', done: 0, by: op.by || '', at: op.at });
+  } else if (op.op === 'todoTick') {
+    (st.todos || []).forEach(function (t) {
+      if (t.id !== op.id) return;
+      if (op.repeat) t.doneFor = op.done ? op['for'] : (op.prev || ''); else t.done = op.done ? op.at : 0;
+    });
+  } else if (op.op === 'todoDel') {
+    st.todos = (st.todos || []).filter(function (t) { return t.id !== op.id; });
+  } else if (op.op === 'quickAdd' || op.op === 'quickDel') {
+    var cur = (st.quick || QUICK).filter(function (q) { return q.toLowerCase() !== String(op.item).toLowerCase(); });
+    if (op.op === 'quickAdd') cur.push(op.item);
+    st.quick = cur;
   } else if (op.op === 'noteAdd') {
     for (i = 0; i < st.notes.length; i++) if (st.notes[i].id === op.id) return;
     st.notes.push({ id: op.id, kind: op.kind, text: op.text || '', colour: op.colour || '', strokes: op.strokes || '', by: op.by || '', at: op.at });
@@ -414,7 +525,7 @@ function applyLocal(st, op) {
 
 function setServerState(s) {
   var st = { people: s.people || [], buttons: s.buttons || [], latest: s.latest || {}, recent: s.recent || [],
-             shopping: s.shopping || [], notes: s.notes || [] };
+             shopping: s.shopping || [], notes: s.notes || [], quick: s.quick || null, todos: s.todos || [] };
   queue.forEach(function (op) { applyLocal(st, op); });   // keep changes not yet sent
   state = st;
   save('hub.state', state);
@@ -545,7 +656,7 @@ var view = 'home';
 function go(v) {
   view = v;
   if (v === 'music') { spLastArt = null; spRefresh(); spLoadLists(false); }
-  ['home', 'shop', 'notes', 'music', 'radio', 'timers'].forEach(function (n) { $(n).className = $(n).className.replace(/ ?\bon\b/g, '') + (n === v ? ' on' : ''); });
+  ['home', 'shop', 'todo', 'notes', 'music', 'radio', 'timers'].forEach(function (n) { $(n).className = $(n).className.replace(/ ?\bon\b/g, '') + (n === v ? ' on' : ''); });
   var tabs = document.querySelectorAll('.tab');
   for (var i = 0; i < tabs.length; i++) tabs[i].className = 'tab' + (tabs[i].getAttribute('data-go') === v ? ' on' : '');
   renderAll();
@@ -562,6 +673,8 @@ function personHtml(p, small, sel) {
 
 function renderAll() {
   renderHome();
+  renderTodoHome();
+  if (view === 'todo') renderTodo();
   if (view === 'shop') renderShop();
   if (view === 'notes') renderNotes();
   if (view === 'timers') renderTimers();
@@ -581,18 +694,6 @@ function isDue(b) {
 }
 
 function renderHome() {
-  var h = '';
-  if (!state.buttons.length) h = '<div class="muted" style="padding:20px">Buttons appear here once the Google Sheet is connected.</div>';
-  state.buttons.forEach(function (b, i) {
-    var L = state.latest[b.label], st;
-    if (L) {
-      var p = person(L.person);
-      st = ago(L.at) + (L.person ? ' &middot; <span class="who" style="color:' + esc(p ? p.colour : '#555') + '">' + esc(L.person) + '</span>' : '');
-    } else st = 'not yet';
-    h += '<div class="tile' + (isDue(b) ? ' due' : '') + '" data-btn="' + i + '"><div class="em">' + esc(b.emoji) +
-         '</div><div class="lb">' + esc(b.label) + '</div><div class="st">' + st + '</div></div>';
-  });
-  $('tiles').innerHTML = h;
 
   var open = state.shopping.filter(function (s) { return !s.done; });
   $('shopCount').innerHTML = open.length ? open.length + ' to buy' : '';
@@ -656,16 +757,335 @@ function addShop(txt) {
   }
   act({ op: 'shopAdd', id: newId(), item: txt.charAt(0).toUpperCase() + txt.slice(1) });
 }
+// the family's own quick-add buttons (kept in the Sheet's Quick tab); the built-in list until it loads
+var quickEditing = false;
+function quickList() { return state.quick || QUICK; }
+function isQuick(item) {
+  var l = quickList(), t = String(item).trim().toLowerCase();
+  for (var i = 0; i < l.length; i++) if (l[i].toLowerCase() === t) return true;
+  return false;
+}
+function toggleQuick(item) {
+  item = String(item).trim();
+  if (!item) return;
+  var had = isQuick(item);
+  act({ op: had ? 'quickDel' : 'quickAdd', item: item });
+  toast(had ? esc(item) + ' removed from quick add' : '&#9733; ' + esc(item) + ' added to quick add');
+}
 function renderShop() {
   var list = state.shopping.slice().sort(function (a, b) {
     if (!!a.done !== !!b.done) return a.done ? 1 : -1;
     return a.at - b.at;
   });
   $('shopList').innerHTML = list.length ? list.map(function (s) {
+    var starred = isQuick(s.item);
     return '<div class="item fx mid' + (s.done ? ' done' : '') + '" data-shop="' + esc(s.id) + '"><div class="box">' +
-      (s.done ? '&#10003;' : '') + '</div><div class="grow">' + esc(s.item) + '</div></div>';
+      (s.done ? '&#10003;' : '') + '</div><div class="grow">' + esc(s.item) + '</div>' +
+      '<div class="star' + (starred ? ' on' : '') + '" data-star="' + esc(s.item) + '">' + (starred ? '&#9733;' : '&#9734;') + '</div></div>';
   }).join('') : '<div class="muted" style="padding:20px 4px">The list is empty. Add items above or tap a quick-add button.</div>';
-  $('quick').innerHTML = QUICK.map(function (q) { return '<span class="chip" data-quick="' + esc(q) + '">+ ' + esc(q) + '</span>'; }).join('');
+  $('quickEdit').innerHTML = quickEditing ? 'Done' : 'Edit';
+  $('quick').innerHTML = quickList().map(function (q) {
+    return quickEditing ? '<span class="chip del" data-qdel="' + esc(q) + '">&#10005; ' + esc(q) + '</span>'
+                        : '<span class="chip" data-quick="' + esc(q) + '">+ ' + esc(q) + '</span>';
+  }).join('') + (quickEditing ? '<span class="chip new" data-qnew="1">+ New quick item&hellip;</span>' +
+    '<div class="muted" style="font-size:15px;margin-top:6px">Tap &#10005; to remove a button. Tip: the &#9734; next to a list item saves it here too.</div>' : '');
+}
+
+// ---------------- to-dos ----------------
+// Types: today (one-off today), date (one-off on a day), days (certain weekdays), daily,
+// until (stays until ticked), fortnight (every 2 weeks from a first day), monthly (same day each month).
+// A repeating to-do that wasn't ticked on its day stays on the list, marked late, until ticked.
+var DAYKEY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+var TD_TYPES = [['today', 'Just today'], ['days', 'Certain days'], ['daily', 'Every day'], ['until', 'Until done'],
+                ['date', 'On a date'], ['fortnight', 'Every 2 weeks'], ['monthly', 'Monthly']];
+function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function dayOf(s) { var a = String(s).split('-'); return new Date(+a[0], +a[1] - 1, +a[2]); }
+function addDays(s, n) { var d = dayOf(s); d.setDate(d.getDate() + n); return ymd(d); }
+function daysBetween(a, b) { return Math.round((dayOf(b) - dayOf(a)) / 86400000); }
+function lastDayOfMonth(y, m) { return new Date(y, m + 1, 0).getDate(); }
+function todayStr() { return ymd(new Date()); }
+function isRepeating(t) { return t.type === 'daily' || t.type === 'days' || t.type === 'fortnight' || t.type === 'monthly'; }
+function tdCreated(t) { return t.at ? ymd(new Date(t.at)) : todayStr(); }
+
+// does to-do t fall on day d (yyyy-mm-dd)?
+function tdOn(t, d) {
+  if (d < tdCreated(t) && t.type !== 'date') return false;
+  var wd = dayOf(d).getDay();
+  if (t.type === 'daily') return true;
+  if (t.type === 'days') return (' ' + t.days + ' ').indexOf(' ' + DAYKEY[wd] + ' ') >= 0;
+  if (t.type === 'today' || t.type === 'date') return d === t.date;
+  if (!t.date || d < t.date) return false;
+  if (t.type === 'fortnight') return daysBetween(t.date, d) % 14 === 0;
+  if (t.type === 'monthly') {
+    var x = dayOf(d), dom = +t.date.slice(8);
+    return x.getDate() === Math.min(dom, lastDayOfMonth(x.getFullYear(), x.getMonth()));
+  }
+  return false;
+}
+// the latest day on or before today that this to-do was due (null if never yet)
+function tdLastDue(t, today) {
+  if (t.type === 'until') return tdCreated(t) <= today ? tdCreated(t) : today;
+  if (t.type === 'daily') return today;
+  var back = t.type === 'monthly' ? 31 : t.type === 'fortnight' ? 13 : t.type === 'days' ? 6 : 400;
+  if (t.type === 'today' || t.type === 'date') return t.date && t.date <= today ? t.date : null;
+  for (var k = 0; k <= back; k++) { var d = addDays(today, -k); if (tdOn(t, d)) return d; }
+  return null;
+}
+function tdNext(t, today) {
+  for (var k = 1; k <= 400; k++) { var d = addDays(today, k); if (tdOn(t, d)) return d; }
+  return null;
+}
+// what the to-do looks like today: show / done / late
+function tdStatus(t, today) {
+  var due = tdLastDue(t, today);
+  if (!due) return { show: false, due: null };
+  if (isRepeating(t)) {
+    var done = !!t.doneFor && t.doneFor >= due;
+    if (done && due < today) return { show: false, due: due };         // late one was ticked: finished
+    return { show: true, done: done, late: !done && due < today, due: due };
+  }
+  if (t.done) return { show: ymd(new Date(t.done)) === today, done: true, due: due };
+  return { show: true, done: false, late: t.type !== 'until' && due < today, due: due };
+}
+function shortDay(s) { var d = dayOf(s); return DAYKEY[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()].slice(0, 3); }
+function lateLabel(due, today) {
+  var n = daysBetween(due, today);
+  return n === 1 ? 'from yesterday' : n < 7 ? 'from ' + DAYS[dayOf(due).getDay()] : 'from ' + shortDay(due);
+}
+function ordinal(n) { return n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'); }
+function tdSchedule(t) {
+  if (t.type === 'daily') return 'Every day';
+  if (t.type === 'until') return 'Until done';
+  if (t.type === 'today') return 'Just today';
+  if (t.type === 'date') return 'On ' + shortDay(t.date);
+  if (t.type === 'days') {
+    var ds = t.days.split(' ').filter(function (x) { return x; });
+    return ds.length === 1 ? 'Every ' + DAYS[DAYKEY.indexOf(ds[0])] : ds.join(', ');
+  }
+  if (t.type === 'fortnight') return 'Every 2nd ' + DAYS[dayOf(t.date).getDay()];
+  if (t.type === 'monthly') return 'Monthly on the ' + ordinal(+t.date.slice(8));
+  return '';
+}
+function todoList() { return state.todos || []; }
+function todoById(id) { var l = todoList(); for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
+function tdWhoOrder() {
+  var names = state.people.map(function (p) { return p.name; });
+  names.push('Everyone');
+  todoList().forEach(function (t) { if (names.indexOf(t.who) < 0) names.push(t.who); });   // someone since removed from People
+  return names;
+}
+// today's to-dos: not-done first (late ones on top), then the ones already ticked today
+function tdToday(who) {
+  var today = todayStr(), out = [];
+  todoList().forEach(function (t) {
+    if (who != null && t.who !== who) return;
+    var st = tdStatus(t, today);
+    if (st.show) out.push({ t: t, st: st });
+  });
+  out.sort(function (a, b) {
+    if (a.st.done !== b.st.done) return a.st.done ? 1 : -1;
+    if (!!a.st.late !== !!b.st.late) return a.st.late ? -1 : 1;
+    return a.t.at - b.t.at;
+  });
+  return out;
+}
+function tdRow(x, showWho) {
+  var t = x.t, st = x.st, today = todayStr(), p = showWho ? (person(t.who) || { name: t.who, colour: '#23403b' }) : null;
+  return '<div class="td fx mid' + (st.done ? ' done' : '') + (st.late ? ' late' : '') + '">' +
+    '<div class="box" data-td="' + esc(t.id) + '">' + (st.done ? '&#10003;' : '') + '</div>' +
+    '<div class="grow" data-tdi="' + esc(t.id) + '"><div class="tx">' + esc(t.text) + '</div>' +
+    (st.late ? '<div class="lt">' + lateLabel(st.due, today) + '</div>' : '') + '</div>' +
+    (p ? '<div class="who" style="background:' + esc(p.colour) + '">' + esc(p.name.charAt(0).toUpperCase()) + '</div>' : '') + '</div>';
+}
+function renderTodoHome() {
+  var all = tdToday(null), open = all.filter(function (x) { return !x.st.done; }).length;
+  $('bTodo').style.display = open ? 'block' : 'none'; $('bTodo').innerHTML = open;
+  $('todoCount').innerHTML = all.length ? (open ? open + ' left' : 'all done &#127881;') : '';
+  var free = [], h = '';
+  tdWhoOrder().forEach(function (name) {
+    var list = tdToday(name);
+    if (!list.length) { free.push(name); return; }
+    var p = person(name) || { name: name, colour: name === 'Everyone' ? '#23403b' : '#888' };
+    h += '<div class="tdcol home"><div class="tdh fx mid"><div class="av" style="background:' + esc(p.colour) + '">' + esc(name.charAt(0).toUpperCase()) + '</div>' +
+      '<div class="grow">' + esc(name) + '</div><div class="tdplus" data-tdadd="' + esc(name) + '">+</div></div>' +
+      list.map(function (x) { return tdRow(x, false); }).join('') + '</div>';
+  });
+  $('homeTd').innerHTML = h || '<div class="tdcol home" style="text-align:center;padding:30px 10px;font-size:20px;color:#888">Nothing to do today &#127881;</div>';
+  $('homeTdFree').innerHTML = h && free.length ? 'Nothing today for ' + free.map(esc).join(', ') + '.' : '';
+}
+function renderTodo() {
+  var today = todayStr();
+  $('tdCols').innerHTML = tdWhoOrder().map(function (name) {
+    var p = person(name) || { name: name, colour: name === 'Everyone' ? '#23403b' : '#888' };
+    var now = tdToday(name);
+    var later = todoList().filter(function (t) { return t.who === name && !tdStatus(t, today).show && (isRepeating(t) || (t.type === 'date' && t.date > today)); })
+      .map(function (t) { return { t: t, next: tdNext(t, today) }; })
+      .filter(function (x) { return x.next; })
+      .sort(function (a, b) { return a.next < b.next ? -1 : 1; });
+    return '<div class="tdcol"><div class="tdh fx mid"><div class="av" style="background:' + esc(p.colour) + '">' + esc(name.charAt(0).toUpperCase()) + '</div>' +
+      '<div class="grow">' + esc(name) + '</div><div class="tdplus" data-tdadd="' + esc(name) + '">+</div></div>' +
+      (now.length ? now.map(function (x) { return tdRow(x, false); }).join('') : '<div class="muted" style="padding:6px 2px">Nothing today</div>') +
+      (later.length ? '<div class="tdlater">Coming up</div>' + later.map(function (x) {
+        return '<div class="td up" data-tdi="' + esc(x.t.id) + '"><div class="tx">' + esc(x.t.text) + '</div><div class="lt">' +
+          esc(x.next === addDays(today, 1) ? 'Tomorrow' : shortDay(x.next)) + (x.t.type === 'date' ? '' : ' &middot; ' + esc(tdSchedule(x.t))) + '</div></div>';
+      }).join('') : '') + '</div>';
+  }).join('');
+}
+function tickTodo(id) {
+  var t = todoById(id);
+  if (!t) return;
+  var st = tdStatus(t, todayStr());
+  if (!st.show) return;
+  var op = isRepeating(t) ? { op: 'todoTick', id: id, repeat: true, 'for': st.due, prev: t.doneFor || '', done: !st.done }
+                          : { op: 'todoTick', id: id, repeat: false, done: !st.done };
+  act(op);
+  if (!st.done) toast('&#10003; ' + esc(t.text), function () {
+    act(isRepeating(t) ? { op: 'todoTick', id: id, repeat: true, 'for': st.due, prev: op.prev, done: false }
+                       : { op: 'todoTick', id: id, repeat: false, done: false });
+  });
+}
+function todoDetail(id) {
+  var t = todoById(id);
+  if (!t) return;
+  var today = todayStr(), st = tdStatus(t, today), next = tdNext(t, today);
+  var p = person(t.who) || { name: t.who, colour: '#23403b' };
+  overlay('<div class="panel" style="width:560px"><h2>' + esc(t.text) + '</h2>' +
+    '<div style="font-size:19px;line-height:1.7"><b>For:</b> ' + esc(p.name) + '<br><b>When:</b> ' + esc(tdSchedule(t)) +
+    (st.show ? '<br><b>Today:</b> ' + (st.done ? 'done &#10003;' : st.late ? 'not done yet (' + lateLabel(st.due, today) + ')' : 'to do') : '') +
+    (isRepeating(t) || (t.type === 'date' && t.date > today) ? (next ? '<br><b>Next:</b> ' + shortDay(next) : '') : '') + '</div>' +
+    '<div class="fx mid" style="margin-top:18px"><button class="btn red" id="tdDel">Delete</button><div class="grow"></div>' +
+    (st.show ? '<button class="btn ghost" id="tdTick" style="margin-right:10px">' + (st.done ? 'Not done' : 'Mark done') + '</button>' : '') +
+    '<button class="btn" data-close>Close</button></div></div>', function (el) {
+    if (el.id === 'tdTick') { closeOverlay(); tickTodo(id); }
+    if (el.id === 'tdDel') {
+      closeOverlay();
+      act({ op: 'todoDel', id: id });
+      toast('Deleted &ldquo;' + esc(t.text) + '&rdquo;');
+    }
+  });
+}
+function addTodo(forWho) {
+  var today = todayStr(), type = 'today', days = [DAYKEY[new Date().getDay()]];
+  var everyone = { name: 'Everyone', colour: '#23403b' };
+  overlay('<div class="panel" style="width:820px"><h2>Add a to-do</h2>' +
+    '<input id="tdText" class="bigin" style="width:100%;box-sizing:border-box" maxlength="120" placeholder="What needs doing?" autocomplete="off">' +
+    '<div class="muted" style="margin:12px 0 4px">For:</div><div class="fx wrap" id="fromRow">' +
+    state.people.concat([everyone]).map(function (p) { return personHtml(p, true, p.name === (forWho || 'Everyone')); }).join('') + '</div>' +
+    '<div class="muted" style="margin:6px 0 6px">When:</div><div id="tdTypes">' +
+    TD_TYPES.map(function (x) { return '<span class="chip' + (x[0] === type ? ' on' : '') + '" id="ty_' + x[0] + '">' + x[1] + '</span>'; }).join('') + '</div>' +
+    '<div id="tdSub" style="min-height:64px;margin-top:4px"></div>' +
+    '<div style="text-align:right;margin-top:10px"><button class="btn ghost" data-close>Cancel</button>' +
+    '<button class="btn" id="tdSave" style="margin-left:10px">Add to-do</button></div></div>', function (el) {
+    if (selectFrom(el)) return;
+    if (el.id && el.id.indexOf('ty_') === 0) { type = el.id.slice(3); sub(); return; }
+    if (el.id && el.id.indexOf('wd_') === 0) {
+      var k = el.id.slice(3), i = days.indexOf(k);
+      if (i >= 0) days.splice(i, 1); else days.push(k);
+      sub(); return;
+    }
+    if (el.id === 'tdSave') {
+      var text = $('tdText').value.replace(/^\s+|\s+$/g, '');
+      if (!text) { $('tdText').focus(); return; }
+      var date = $('tdDate') ? $('tdDate').value : '';
+      if ((type === 'date' || type === 'fortnight' || type === 'monthly') && !/^\d{4}-\d\d-\d\d$/.test(date)) { toast('Pick a day first'); return; }
+      if (type === 'days' && !days.length) { toast('Pick at least one day'); return; }
+      if (type === 'today') date = today;
+      var ordered = DAYKEY.filter(function (k) { return days.indexOf(k) >= 0; });
+      // Monday first reads better, Sunday last
+      if (ordered[0] === 'Sun') ordered = ordered.slice(1).concat(['Sun']);
+      act({ op: 'todoAdd', id: newId(), text: text, who: chosenFrom() || 'Everyone', type: type,
+            days: type === 'days' ? ordered.join(' ') : '', date: date, by: '' });
+      closeOverlay(); go('todo');
+    }
+  });
+  function sub() {
+    var keepDate = $('tdDate') ? $('tdDate').value : today;
+    var chips = document.querySelectorAll('#tdTypes .chip');
+    for (var i = 0; i < chips.length; i++) chips[i].className = 'chip' + (chips[i].id === 'ty_' + type ? ' on' : '');
+    var h = '';
+    if (type === 'days') {
+      h = '<div class="muted" style="margin-bottom:6px">On these days:</div>' + ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(function (k) {
+        return '<span class="chip' + (days.indexOf(k) >= 0 ? ' on' : '') + '" id="wd_' + k + '">' + k + '</span>';
+      }).join('');
+    } else if (type === 'date' || type === 'fortnight' || type === 'monthly') {
+      h = '<div class="fx mid"><div class="muted" style="margin-right:12px">' +
+        (type === 'date' ? 'On:' : type === 'fortnight' ? 'First time on:' : 'Starting on (repeats on this day each month):') +
+        '</div><input type="date" id="tdDate" class="bigin" style="font-size:20px;padding:8px 12px" value="' + esc(keepDate || today) + '"></div>';
+    } else {
+      h = '<div class="muted">' + ({ today: 'Shows today only.', daily: 'Shows every day; tick it each day.',
+        until: 'Stays on the list every day until someone ticks it.' })[type] + '</div>';
+    }
+    $('tdSub').innerHTML = h;
+  }
+  sub();
+  setTimeout(function () { $('tdText').focus(); }, 50);
+}
+
+// ---------------- app icons (flat rounded tiles, drawn so they stay sharp) ----------------
+var ICON_C = { cream: '#fff7e6', ink: '#3b4550', red: '#ef5350' };
+function iconTile(bg, edge, inner, light) {
+  return '<rect x="3" y="6" width="58" height="56" rx="15" fill="' + edge + '"/>' +
+    '<rect x="3" y="2" width="58" height="56" rx="15" fill="' + bg + '"/>' +
+    (light ? '' : '<rect x="3" y="2" width="58" height="28" rx="15" fill="#fff" opacity=".07"/>') + inner;
+}
+var ICONS = {
+  home: function () {
+    return iconTile('#3aa6e8', '#2379b5',
+      '<path d="M32 13 L51 30 L46 30 L46 48 L18 48 L18 30 L13 30 Z" fill="' + ICON_C.cream + '"/>' +
+      '<path d="M32 13 L51 30 L46 30 L32 18 L18 30 L13 30 Z" fill="' + ICON_C.red + '"/>' +
+      '<rect x="28" y="35" width="8" height="13" rx="1.5" fill="#2379b5"/>');
+  },
+  shop: function () {
+    return iconTile('#f5c518', '#c99a00',
+      '<path d="M12 17 H18 L23 40 H46 L50 23 H20" fill="none" stroke="' + ICON_C.ink + '" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<path d="M21 24 H48 L45 37 H24 Z" fill="' + ICON_C.cream + '"/>' +
+      '<circle cx="26" cy="47" r="4" fill="' + ICON_C.ink + '"/><circle cx="43" cy="47" r="4" fill="' + ICON_C.ink + '"/>');
+  },
+  todo: function () {
+    return iconTile('#7cb342', '#55801f',
+      '<rect x="17" y="13" width="30" height="38" rx="4" fill="' + ICON_C.cream + '"/>' +
+      '<rect x="25" y="9" width="14" height="8" rx="3" fill="' + ICON_C.ink + '"/>' +
+      '<path d="M22 25 l3 3 l5 -6" fill="none" stroke="#55801f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<rect x="33" y="24" width="10" height="3" rx="1.5" fill="#c8c1b2"/>' +
+      '<path d="M22 37 l3 3 l5 -6" fill="none" stroke="#55801f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<rect x="33" y="36" width="10" height="3" rx="1.5" fill="#c8c1b2"/>');
+  },
+  notes: function () {
+    return iconTile('#f4f1ea', '#c9c2b4',
+      '<path d="M3 17 V15 A13 13 0 0 1 16 2 H48 A13 13 0 0 1 61 15 V17 Z" fill="#3aa6e8"/>' +
+      '<g stroke="#b9d3ea" stroke-width="2"><line x1="10" y1="27" x2="54" y2="27"/><line x1="10" y1="35" x2="54" y2="35"/><line x1="10" y1="43" x2="54" y2="43"/><line x1="10" y1="51" x2="40" y2="51"/></g>' +
+      '<line x1="17" y1="17" x2="17" y2="57" stroke="' + ICON_C.red + '" stroke-width="2"/>' +
+      '<path d="M61 44 V45 A13 13 0 0 1 48 58 H47 Z" fill="#ddd6c8"/>', true);
+  },
+  music: function () {
+    return iconTile('#6a9c1f', '#4a7012',
+      '<path d="M24 18 L46 13 V40" fill="none" stroke="' + ICON_C.cream + '" stroke-width="4.5" stroke-linejoin="round"/>' +
+      '<line x1="24" y1="18" x2="24" y2="45" stroke="' + ICON_C.cream + '" stroke-width="4.5"/>' +
+      '<path d="M24 22 L46 17" stroke="' + ICON_C.cream + '" stroke-width="4.5"/>' +
+      '<ellipse cx="19" cy="46" rx="7" ry="5.5" fill="' + ICON_C.cream + '" transform="rotate(-20 19 46)"/>' +
+      '<ellipse cx="41" cy="41" rx="7" ry="5.5" fill="' + ICON_C.cream + '" transform="rotate(-20 41 41)"/>');
+  },
+  radio: function () {
+    return iconTile('#ff8a3d', '#d0601a',
+      '<line x1="22" y1="22" x2="42" y2="11" stroke="' + ICON_C.ink + '" stroke-width="3" stroke-linecap="round"/>' +
+      '<rect x="11" y="21" width="42" height="29" rx="6" fill="' + ICON_C.cream + '"/>' +
+      '<circle cx="24" cy="36" r="8" fill="' + ICON_C.ink + '"/><circle cx="24" cy="36" r="3" fill="#6b7682"/>' +
+      '<rect x="36" y="28" width="12" height="6" rx="2" fill="#ffd0a8"/>' +
+      '<circle cx="39" cy="42" r="2.5" fill="' + ICON_C.ink + '"/><circle cx="46" cy="42" r="2.5" fill="' + ICON_C.ink + '"/>');
+  },
+  timers: function () {
+    return iconTile('#f4f1ea', '#c9c2b4',
+      '<circle cx="32" cy="31" r="21" fill="#fff" stroke="' + ICON_C.ink + '" stroke-width="4"/>' +
+      '<g stroke="' + ICON_C.ink + '" stroke-width="2.4" stroke-linecap="round"><line x1="32" y1="14" x2="32" y2="17"/><line x1="49" y1="31" x2="46" y2="31"/><line x1="32" y1="48" x2="32" y2="45"/><line x1="15" y1="31" x2="18" y2="31"/></g>' +
+      '<line x1="32" y1="31" x2="32" y2="20" stroke="' + ICON_C.ink + '" stroke-width="3.4" stroke-linecap="round"/>' +
+      '<line x1="32" y1="31" x2="40" y2="35" stroke="' + ICON_C.ink + '" stroke-width="3.4" stroke-linecap="round"/>' +
+      '<line x1="32" y1="31" x2="25" y2="42" stroke="' + ICON_C.red + '" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<circle cx="32" cy="31" r="2.6" fill="' + ICON_C.red + '"/>', true);
+  },
+};
+function appIcon(name, size) {
+  if (!ICONS[name]) return '';
+  return '<svg class="aico" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">' + ICONS[name]() + '</svg>';
 }
 
 // ---- notes ----
@@ -1070,7 +1490,7 @@ function playList(i) {
 }
 // how often to ask: every 5 s on the Spotify tab, every 30 s otherwise (for the home card)
 setInterval(function () {
-  if (document.hidden || document.webkitHidden || !cfg) return;
+  if (document.hidden || document.webkitHidden || !cfg || (nightOff(new Date()) && now() > wakeUntil)) return;
   var age = now() - sp.at;
   if (view === 'music' ? age > 5000 : age > 30000) spRefresh();
 }, 2500);
@@ -1177,14 +1597,108 @@ function toast(html, undo) {
 }
 
 // ---------------- clock, weather, night dimming ----------------
-function wx(code, day) {
-  if (code === 0 || code === 1) return day ? '&#9728;&#65039;' : '&#127769;';
-  if (code === 2) return '&#9925;';
-  if (code === 3 || code === 45 || code === 48) return '&#9729;&#65039;';
-  if (code >= 71 && code <= 77 || code === 85 || code === 86) return '&#10052;&#65039;';
-  if (code >= 95) return '&#9889;';
-  if (code >= 51) return '&#9748;';
+var wxN = 0;
+function wxGrad(id, a, b, y1, y2) {
+  return '<linearGradient id="' + id + '" gradientUnits="userSpaceOnUse" x1="0" y1="' + y1 + '" x2="0" y2="' + y2 + '">' +
+    '<stop offset="0" stop-color="' + a + '"/><stop offset="1" stop-color="' + b + '"/></linearGradient>';
+}
+function wxSun(cx, cy, r, u) {
+  return '<radialGradient id="s' + u + '" cx="' + (cx - r * 0.3) + '" cy="' + (cy - r * 0.35) + '" r="' + (r * 1.3) + '" gradientUnits="userSpaceOnUse">' +
+    '<stop offset="0" stop-color="#fff6c2"/><stop offset=".45" stop-color="#ffcc33"/><stop offset="1" stop-color="#ff9a1f"/></radialGradient>' +
+    '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 1.45) + '" fill="#ffc83d" opacity=".18"/>' +
+    '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 1.2) + '" fill="#ffc83d" opacity=".22"/>' +
+    '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="url(#s' + u + ')"/>';
+}
+function wxMoon(tx, ty, s, u) {
+  return '<g transform="translate(' + tx + ' ' + ty + ') scale(' + s + ')">' + wxGrad('m' + u, '#fffbe6', '#e8dca8', 8, 56) +
+    '<path d="M38 8 A24 24 0 1 0 58 44 A19 19 0 1 1 38 8 Z" fill="url(#m' + u + ')"/></g>';
+}
+// tone: 'light' white cloud, 'mid' grey, 'dark' rain cloud
+function wxCloud(tx, ty, s, tone, u) {
+  var c = { light: ['#ffffff', '#cdd6e0'], mid: ['#e6ebf0', '#97a3b0'], dark: ['#aab5c1', '#5c6876'] }[tone];
+  var id = 'c' + u + tone + (wxN++);
+  var shape = function (fill) {
+    return '<circle cx="22" cy="38" r="10" fill="' + fill + '"/><circle cx="34" cy="29" r="13.5" fill="' + fill + '"/>' +
+      '<circle cx="47" cy="37" r="10" fill="' + fill + '"/><rect x="12" y="36" width="45" height="13" rx="6.5" fill="' + fill + '"/>';
+  };
+  return '<g transform="translate(' + tx + ' ' + ty + ') scale(' + s + ')">' + wxGrad(id, c[0], c[1], 15, 49) +
+    '<g transform="translate(1.5 2.5)" opacity=".22">' + shape('#000') + '</g>' + shape('url(#' + id + ')') + '</g>';
+}
+function wxDrops(n) {
+  var xs = n === 2 ? [28, 40] : [22, 33, 44], h = '';
+  for (var i = 0; i < xs.length; i++) h += '<line x1="' + xs[i] + '" y1="' + (49 + (i % 2) * 3) + '" x2="' + (xs[i] - 3.5) + '" y2="' + (58 + (i % 2) * 3) + '" stroke="#5fb8ff" stroke-width="3.2" stroke-linecap="round"/>';
+  return h;
+}
+function wxSnow() {
+  var pts = [[22, 51], [33, 54], [44, 51], [27, 60], [39, 60]], h = '';
+  for (var i = 0; i < pts.length; i++) h += '<circle cx="' + pts[i][0] + '" cy="' + pts[i][1] + '" r="2.6" fill="#fff" stroke="#b9c7d6" stroke-width=".8"/>';
+  return h;
+}
+function wxBolt() {
+  return '<path d="M35 43 L26 56 L32.5 56 L28.5 64 L41 50 L34.5 50 L38.5 43 Z" fill="#ffd54a" stroke="#e8a300" stroke-width="1" stroke-linejoin="round"/>';
+}
+function wxFog() {
+  return '<g stroke="#d3dbe4" stroke-width="3.2" stroke-linecap="round"><line x1="14" y1="50" x2="50" y2="50"/><line x1="20" y1="57" x2="56" y2="57"/></g>';
+}
+// code: Open-Meteo weather code. day: 1 = daytime. size: pixels.
+function wx(code, day, size) {
+  var u = 'w' + (wxN++), g = '';
+  var sunOrMoon = function (big) {
+    if (day) return big ? wxSun(32, 32, 17.5, u) : wxSun(23, 22, 12, u);
+    return big ? wxMoon(4, 4, 0.9, u) : wxMoon(0, -2, 0.62, u);
+  };
+  if (code === 0) g = sunOrMoon(true);
+  else if (code === 1 || code === 2) g = sunOrMoon(false) + wxCloud(code === 1 ? 12 : 6, code === 1 ? 12 : 8, code === 1 ? 0.78 : 0.88, 'light', u);
+  else if (code === 3) g = wxCloud(10, -4, 0.78, 'mid', u) + wxCloud(-2, 6, 0.9, 'light', u);
+  else if (code === 45 || code === 48) g = wxCloud(2, -6, 0.9, 'light', u) + wxFog();
+  else if (code >= 51 && code <= 57 || code >= 80 && code <= 82) g = (day ? wxSun(20, 17, 10, u) : '') + wxCloud(4, -6, 0.88, 'mid', u) + wxDrops(code <= 57 ? 2 : 3);
+  else if (code >= 61 && code <= 67) g = wxCloud(2, -7, 0.92, 'dark', u) + wxDrops(3);
+  else if (code >= 71 && code <= 77 || code === 85 || code === 86) g = wxCloud(2, -7, 0.92, 'light', u) + wxSnow();
+  else if (code >= 95) g = wxCloud(2, -9, 0.92, 'dark', u) + wxBolt() + '<line x1="22" y1="46" x2="19" y2="53" stroke="#5fb8ff" stroke-width="3" stroke-linecap="round"/><line x1="48" y1="46" x2="45" y2="53" stroke="#5fb8ff" stroke-width="3" stroke-linecap="round"/>';
+  else return '';
+  size = size || 40;
+  return '<svg class="wxi" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs></defs>' + g + '</svg>';
+}
+function wxWord(code, day) {
+  if (code === 0) return day ? 'Sunny' : 'Clear';
+  if (code === 1) return day ? 'Mostly sunny' : 'Mostly clear';
+  if (code === 2) return 'Partly cloudy';
+  if (code === 3) return 'Cloudy';
+  if (code === 45 || code === 48) return 'Fog';
+  if (code >= 51 && code <= 57) return 'Drizzle';
+  if (code >= 61 && code <= 67) return 'Rain';
+  if (code >= 71 && code <= 77) return 'Snow';
+  if (code >= 80 && code <= 82) return 'Showers';
+  if (code === 85 || code === 86) return 'Snow showers';
+  if (code >= 95) return 'Thunderstorms';
   return '';
+}
+function renderForecast(d, c) {
+  var t = new Date(), today = t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate());
+  var days = '', n = 0, first = -1;
+  for (var i = 0; i < d.time.length && n < 7; i++) {
+    if (d.time[i] < today) continue;
+    if (first < 0) first = i;
+    var a = d.time[i].split('-'), day = new Date(+a[0], +a[1] - 1, +a[2]), wd = day.getDay();
+    var rain = d.precipitation_probability_max ? d.precipitation_probability_max[i] : 0;
+    days += '<div class="wday' + (n === 0 ? ' today' : '') + (wd === 0 || wd === 6 ? ' we' : '') + '">' +
+      '<div class="dn">' + (n === 0 ? 'TODAY' : DAYS[wd].slice(0, 3).toUpperCase()) + '</div>' +
+      '<div class="dd">' + pad(day.getDate()) + '/' + pad(day.getMonth() + 1) + '</div>' +
+      '<div class="ic">' + (wx(d.weather_code[i], 1, 40) || wx(2, 1, 40)) + '</div>' +
+      '<div class="hi">' + Math.round(d.temperature_2m_max[i]) + '&deg;</div>' +
+      '<div class="lo">' + Math.round(d.temperature_2m_min[i]) + '&deg;</div>' +
+      '<div class="rn">' + (rain >= 20 ? '&#128167;' + rain + '%' : '') + '</div></div>';
+    n++;
+  }
+  if (first < 0) { $('fc').innerHTML = ''; return; }
+  var code = c ? c.weather_code : d.weather_code[first], isDay = c ? c.is_day : 1;
+  var now = '<div class="wnow">' +
+    '<div class="place">Oudtshoorn</div><div class="region">Western Cape</div>' +
+    '<div class="icon">' + (wx(code, isDay, 72) || wx(2, isDay, 72)) + '</div>' +
+    '<div class="big"><div class="temp">' + (c ? Math.round(c.temperature_2m) : Math.round(d.temperature_2m_max[first])) + '&deg;</div>' +
+    '<div class="hl">' + Math.round(d.temperature_2m_max[first]) + '&deg; <span>| ' + Math.round(d.temperature_2m_min[first]) + '&deg;</span></div>' +
+    '<div class="cond">' + wxWord(code, isDay) + '</div></div></div>';
+  $('fc').innerHTML = now + '<div class="wdays fx">' + days + '</div>';
 }
 function loadWeather() {
   var x = new XMLHttpRequest();
@@ -1193,20 +1707,101 @@ function loadWeather() {
     try {
       var j = JSON.parse(x.responseText), c = j.current, d = j.daily;
       var rain = d.precipitation_probability_max ? d.precipitation_probability_max[0] : 0;
-      $('weather').innerHTML = wx(c.weather_code, c.is_day) + ' ' + Math.round(c.temperature_2m) + '&deg;' +
+      $('weather').innerHTML = wx(c.weather_code, c.is_day, 30) + ' ' + Math.round(c.temperature_2m) + '&deg;' +
         '<small>&uarr;' + Math.round(d.temperature_2m_max[0]) + '&deg; &darr;' + Math.round(d.temperature_2m_min[0]) + '&deg;' +
         (rain >= 20 ? ' &middot; &#9748; ' + rain + '%' : '') + '</small>';
+      renderForecast(d, c);
     } catch (e) {}
   };
   x.open('GET', 'weather.json?t=' + now(), true);
   x.send();
 }
 
+// ---------------- photo slideshow ----------------
+// After 5 minutes without a touch the hub shows photos from the "Hub Photos" Drive folder.
+// One tap goes back to the hub. Not at night.
+var IDLE_MS = 5 * 60000, SLIDE_MS = 10000;
+var show = { on: false, list: null, listAt: 0, loading: false, order: [], pos: 0, layer: 0, timer: null, fails: 0 };
+var lastTouch = now();
+['touchstart', 'mousedown', 'keydown'].forEach(function (ev) {
+  document.addEventListener(ev, function () { lastTouch = now(); }, true);
+});
+
+function loadPhotoList() {
+  show.loading = true;
+  jsonp(function (err, r) {
+    show.loading = false; show.listAt = now();
+    if (!err) show.list = r.photos || [];
+  }, '&ph=list');
+}
+function shuffled(n) {
+  var a = [], i, j, t;
+  for (i = 0; i < n; i++) a.push(i);
+  for (i = n - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+function photoDate(p) {
+  var d = p.d || p.up;
+  if (!d) return '';
+  var a = d.split('-');
+  return (p.d ? '' : 'Added ') + (+a[2]) + ' ' + MONTHS[+a[1] - 1] + ' ' + a[0];
+}
+function startShow() {
+  show.on = true; show.fails = 0;
+  $('ph0').className = 'ph'; $('ph1').className = 'ph';
+  $('show').style.display = 'block';
+  showClock();
+  nextSlide();
+}
+function stopShow() {
+  show.on = false;
+  clearTimeout(show.timer);
+  $('show').style.display = 'none';
+  $('ph0').style.backgroundImage = ''; $('ph1').style.backgroundImage = '';   // free the memory
+  $('phDate').innerHTML = '';
+}
+function nextSlide() {
+  if (!show.on || !show.list || !show.list.length) { if (show.on) stopShow(); return; }
+  if (show.pos >= show.order.length) { show.order = shuffled(show.list.length); show.pos = 0; }
+  var p = show.list[show.order[show.pos++]];
+  if (!p) { show.timer = setTimeout(nextSlide, 500); return; }
+  jsonp(function (err, r) {
+    if (!show.on) return;
+    if (err || !r.data) {
+      // after a run of failures, give up until the next idle spell
+      if (++show.fails > Math.min(10, show.list.length)) { stopShow(); show.listAt = 0; return; }
+      show.timer = setTimeout(nextSlide, 3000);
+      return;
+    }
+    show.fails = 0;
+    var incoming = $('ph' + (1 - show.layer)), outgoing = $('ph' + show.layer);
+    incoming.style.backgroundImage = 'url(' + r.data + ')';
+    incoming.className = 'ph on';
+    outgoing.className = 'ph';
+    show.layer = 1 - show.layer;
+    $('phDate').innerHTML = esc(photoDate(p));
+    setTimeout(function () { if (outgoing.className === 'ph') outgoing.style.backgroundImage = ''; }, 2000);
+    show.timer = setTimeout(nextSlide, SLIDE_MS);
+  }, '&ph=img&id=' + encodeURIComponent(p.id));
+}
+function showClock() {
+  var d = new Date();
+  $('phClock').innerHTML = pad(d.getHours()) + ':' + pad(d.getMinutes()) + '<small>' + $('weather').innerHTML.replace(/<small>[\s\S]*$/, '') + '</small>';
+}
+$('show').addEventListener('click', function (e) { e.stopPropagation(); lastTouch = now(); stopShow(); }, false);
+
+// Night: from 23:00 to 05:30 the screen is fully black (a tap shows the hub for 2 minutes).
+// From 22:00 and until 06:00 it is dimmed.
+var OFF_FROM = 23 * 60, OFF_UNTIL = 5 * 60 + 30;
+function nightOff(d) { var m = d.getHours() * 60 + d.getMinutes(); return m >= OFF_FROM || m < OFF_UNTIL; }
+
 var wakeUntil = 0;
 function tick() {
   var d = new Date();
-  $('time').innerHTML = pad(d.getHours()) + ':' + pad(d.getMinutes());
-  $('date').innerHTML = DAYS[d.getDay()] + '<br>' + d.getDate() + ' ' + MONTHS[d.getMonth()];
+  var hh = pad(d.getHours()), mm = pad(d.getMinutes());
+  if ($('fH').innerHTML !== hh) $('fH').innerHTML = hh;
+  if ($('fM').innerHTML !== mm) $('fM').innerHTML = mm;
+  $('date').innerHTML = DAYS[d.getDay()].slice(0, 3) + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()].slice(0, 3);
 
   // timers
   var ringing = timers.filter(function (t) { return t.end <= now(); });
@@ -1219,9 +1814,19 @@ function tick() {
     }).join('');
   }
 
-  // dim the screen at night (22:00-06:00) until someone touches it
-  var h = d.getHours(), night = h >= 22 || h < 6;
-  $('dim').style.display = night && now() > wakeUntil && !alarmOn ? 'block' : 'none';
+  // night: dim from 22:00 to 06:00, fully black from 23:00 to 05:30, until someone touches it
+  var h = d.getHours(), night = h >= 22 || h < 6, off = nightOff(d);
+  var dark = night && now() > wakeUntil && !alarmOn;
+  $('dim').className = off ? 'black' : '';
+  $('dim').style.display = dark ? 'block' : 'none';
+
+  // slideshow
+  if (show.on) {
+    if (night || alarmOn) stopShow(); else showClock();
+  } else if (cfg && !night && !alarmOn && now() - lastTouch > IDLE_MS && !document.hidden && !document.webkitHidden) {
+    if (!show.list || now() - show.listAt > 600000) { if (!show.loading) loadPhotoList(); }
+    else if (show.list.length) startShow();
+  }
 }
 
 // ---------------- events ----------------
@@ -1243,6 +1848,13 @@ document.addEventListener('click', function (e) {
   var rs = closest(el, 'data-station'); if (rs) { tapStation(rs.getAttribute('data-station')); return; }
   var g = closest(el, 'data-go'); if (g) { go(g.getAttribute('data-go')); return; }
   var b = closest(el, 'data-btn'); if (b) { tapButton(+b.getAttribute('data-btn')); return; }
+  var tdb = closest(el, 'data-td'); if (tdb) { tickTodo(tdb.getAttribute('data-td')); return; }
+  var tdi = closest(el, 'data-tdi'); if (tdi) { todoDetail(tdi.getAttribute('data-tdi')); return; }
+  var tda = closest(el, 'data-tdadd'); if (tda) { addTodo(tda.getAttribute('data-tdadd')); return; }
+  var stq = closest(el, 'data-star'); if (stq) { toggleQuick(stq.getAttribute('data-star')); return; }
+  var qd = closest(el, 'data-qdel'); if (qd) { toggleQuick(qd.getAttribute('data-qdel')); return; }
+  if (closest(el, 'data-qnew')) { var nq = window.prompt('New quick-add button:', ''); if (nq && nq.trim() && !isQuick(nq)) toggleQuick(nq.trim().slice(0, 60)); return; }
+  if (el.id === 'quickEdit') { quickEditing = !quickEditing; renderShop(); return; }
   var s = closest(el, 'data-shop');
   if (s) {
     var id = s.getAttribute('data-shop'), it = null;
@@ -1301,13 +1913,17 @@ $('cvIng').innerHTML = ING.map(function (i) { return '<option>' + i[0] + '</opti
 });
 
 // ---------------- start ----------------
+(function () {
+  var tabs = document.querySelectorAll('.tab');
+  for (var i = 0; i < tabs.length; i++) { var n = tabs[i].getAttribute('data-go'), ti = tabs[i].querySelector('.ti'); if (ti && ICONS[n]) ti.innerHTML = appIcon(n, 44); }
+})();
 renderAll();
 convert();
 tick();
 loadWeather();
 setInterval(tick, 1000);
 setInterval(loadWeather, 30 * 60000);
-setInterval(function () { if (view === 'home' || view === 'notes') renderAll(); }, 60000);   // refresh "x min ago"
+setInterval(function () { if (view === 'home' || view === 'notes' || view === 'todo') renderAll(); }, 60000);   // refresh "x min ago"
 setInterval(function () { if (!document.hidden && !document.webkitHidden) pull(); }, 30000);
 // Updates: Home Screen web apps on iOS keep their own stubborn copy of the page, so a
 // plain reload can show the old one. version.txt sits next to hub.html; when it no
