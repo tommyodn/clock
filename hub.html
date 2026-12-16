@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Home">
+<title>Family Hub</title>
+<!--
+  Family Hub. Written for an iPad 2 on iOS 9 (Safari 9):
+  plain ES5 (no let/const/arrows/fetch), XMLHttpRequest, flexbox without gap, no grid.
+  Data lives in a Google Sheet through Apps Script (Code.gs). Setup link:
+  hub.html#api=<Apps Script /exec URL, encoded>&key=<secret key>
+-->
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: rgba(0,0,0,0); }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { background: #f3eee5; color: #2a2a2a;
+         font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
+         -webkit-user-select: none; user-select: none; -webkit-text-size-adjust: 100%; }
+  input, textarea, select, button { font-family: inherit; }
+  input, textarea { -webkit-user-select: text; user-select: text; }
+  button { cursor: pointer; }
+
+  .fx { display: -webkit-box; display: -webkit-flex; display: flex; }
+  .col { -webkit-box-orient: vertical; -webkit-flex-direction: column; flex-direction: column; }
+  .grow { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; min-width: 0; min-height: 0; }
+  .mid { -webkit-box-align: center; -webkit-align-items: center; align-items: center; }
+  .wrap { -webkit-flex-wrap: wrap; flex-wrap: wrap; }
+  .scroll { overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+
+  #app { position: absolute; top: 0; left: 0; right: 0; bottom: 0; }
+
+  /* top bar */
+  #top { height: 74px; padding: 0 24px; background: #23403b; color: #fff; }
+  #time { font-size: 44px; font-weight: 300; letter-spacing: 1px; margin-right: 18px; }
+  #date { font-size: 19px; opacity: .85; line-height: 1.2; }
+  #weather { font-size: 21px; text-align: right; line-height: 1.25; }
+  #weather small { display: block; font-size: 15px; opacity: .8; }
+  #sync { width: 14px; height: 14px; border-radius: 7px; background: #888; margin-left: 18px; }
+  #sync.ok { background: #5fd38d; } #sync.wait { background: #f0b429; } #sync.err { background: #ef5350; }
+
+  /* views */
+  .view { display: none; padding: 18px 20px 10px; }
+  .view.on { display: -webkit-box; display: -webkit-flex; display: flex; }
+  h2 { font-size: 21px; margin: 0 0 10px; font-weight: 600; color: #23403b; }
+
+  /* tab bar */
+  #tabs { height: 78px; background: #fff; border-top: 1px solid #ddd5c7; }
+  .tab { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; text-align: center; font-size: 17px; color: #777;
+         padding-top: 10px; position: relative; }
+  .tab .ti { font-size: 30px; display: block; line-height: 36px; }
+  .tab.on { color: #23403b; font-weight: 600; }
+  .tab.on:after { content: ""; position: absolute; top: 0; left: 30%; right: 30%; height: 4px;
+                  background: #2f8f7f; border-radius: 0 0 4px 4px; }
+  .badge { position: absolute; top: 6px; left: 55%; background: #e0583e; color: #fff; font-size: 14px;
+           font-weight: 700; border-radius: 11px; min-width: 22px; height: 22px; line-height: 22px; padding: 0 6px; }
+
+  /* home: log tiles */
+  #tiles { margin: -6px; padding-bottom: 10px; -webkit-align-content: flex-start; align-content: flex-start; }
+  .tile { width: 190px; height: 150px; margin: 6px; background: #fff; border-radius: 16px; padding: 14px 14px 10px;
+          border: 3px solid transparent; box-shadow: 0 1px 3px rgba(0,0,0,.08); text-align: center; position: relative; }
+  .tile:active { background: #e9f5f2; }
+  .tile .em { font-size: 44px; line-height: 52px; }
+  .tile .lb { font-size: 18px; font-weight: 600; margin-top: 2px; line-height: 1.15; height: 42px; overflow: hidden; }
+  .tile .st { font-size: 15px; color: #666; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile .who { font-weight: 700; }
+  .tile.due { border-color: #e0583e; background: #fff4f1; }
+  .tile.due .st { color: #c0392b; }
+
+  /* side column on home */
+  #side { width: 330px; margin-left: 20px; }
+  .card { background: #fff; border-radius: 16px; padding: 14px 16px; margin-bottom: 14px;
+          box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .card h3 { margin: 0 0 8px; font-size: 18px; color: #23403b; }
+  .card h3 span { float: right; color: #2f8f7f; font-weight: 600; font-size: 16px; }
+  .mini { font-size: 18px; padding: 5px 0; border-bottom: 1px solid #f0ebe2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mini:last-child { border-bottom: 0; }
+  .muted { color: #999; font-size: 16px; }
+
+  /* shopping */
+  .bigin { font-size: 22px; padding: 12px 14px; border: 2px solid #cfc6b6; border-radius: 12px; background: #fff; }
+  .btn { font-size: 19px; padding: 12px 20px; border-radius: 12px; border: 0; background: #2f8f7f; color: #fff; font-weight: 600; }
+  .btn.ghost { background: #e8e1d4; color: #333; }
+  .btn.red { background: #e0583e; }
+  .chip { display: inline-block; font-size: 17px; padding: 9px 15px; margin: 0 8px 8px 0; background: #fff;
+          border: 1px solid #d6cdbd; border-radius: 22px; }
+  .chip:active { background: #e9f5f2; }
+  .item { font-size: 22px; padding: 14px 6px; border-bottom: 1px solid #e6dfd2; }
+  .box { width: 34px; height: 34px; border: 3px solid #2f8f7f; border-radius: 9px; margin-right: 16px;
+         text-align: center; line-height: 28px; font-size: 22px; color: #fff; -webkit-flex-shrink: 0; flex-shrink: 0; }
+  .item.done { color: #aaa; text-decoration: line-through; }
+  .item.done .box { background: #2f8f7f; }
+
+  /* notes */
+  #wall { margin: -7px; -webkit-align-content: flex-start; align-content: flex-start; }
+  .note { width: 228px; height: 190px; margin: 7px; border-radius: 6px; padding: 12px 14px; position: relative;
+          box-shadow: 0 2px 5px rgba(0,0,0,.13); overflow: hidden; background: #fff3a8; }
+  .note .tx { font-size: 20px; line-height: 1.3; height: 132px; overflow: hidden; word-wrap: break-word; white-space: pre-wrap; }
+  .note .by { position: absolute; left: 14px; right: 14px; bottom: 9px; font-size: 14px; color: #555; }
+  .note canvas { display: block; background: #fff; border-radius: 4px; }
+  .note.drawing { background: #fff; padding: 8px; }
+
+  /* timers */
+  .timer { background: #fff; border-radius: 16px; padding: 12px 18px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .timer .tn { font-size: 20px; font-weight: 600; }
+  .timer .tl { font-size: 46px; font-weight: 300; font-variant-numeric: tabular-nums; margin-right: 16px; }
+  .timer.ring { background: #ffe3dc; }
+  .preset { width: 128px; height: 84px; margin: 0 10px 10px 0; background: #fff; border-radius: 14px; text-align: center;
+            padding-top: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); font-size: 17px; }
+  .preset b { display: block; font-size: 26px; }
+  .preset:active { background: #e9f5f2; }
+  select.bigin { -webkit-appearance: none; padding-right: 10px; }
+  .conv td { font-size: 19px; padding: 4px 10px 4px 0; }
+
+  /* overlays */
+  #ov { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(20,30,28,.55); display: none; z-index: 10; }
+  #ov.on { display: -webkit-box; display: -webkit-flex; display: flex; }
+  .panel { background: #fbf8f2; border-radius: 20px; padding: 22px 24px; max-width: 94%; max-height: 94%; margin: auto; overflow: auto; }
+  .panel h2 { font-size: 26px; }
+  .person { width: 128px; margin: 0 10px 12px 0; text-align: center; font-size: 19px; font-weight: 600; }
+  .person .av { width: 92px; height: 92px; border-radius: 46px; margin: 0 auto 6px; color: #fff; font-size: 40px; line-height: 92px; }
+  .person.sm { width: 86px; font-size: 15px; }
+  .person.sm .av { width: 54px; height: 54px; line-height: 54px; font-size: 24px; border-radius: 27px; border: 4px solid transparent; }
+  .person.sm.sel .av { border-color: #23403b; }
+  .sw { width: 46px; height: 46px; border-radius: 23px; margin-right: 10px; border: 4px solid transparent; }
+  .sw.sel { border-color: #23403b; }
+  #toast { position: absolute; left: 50%; bottom: 96px; width: 560px; margin-left: -280px; background: #23403b; color: #fff;
+           border-radius: 14px; padding: 14px 18px; font-size: 19px; z-index: 20; display: none; }
+  #toast.on { display: -webkit-box; display: -webkit-flex; display: flex; }
+  #toast button { background: transparent; border: 2px solid #fff; color: #fff; border-radius: 10px; font-size: 17px; padding: 6px 14px; }
+  #alarm { position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 30; background: #e0583e; color: #fff;
+           display: none; text-align: center; }
+  #alarm.on { display: -webkit-box; display: -webkit-flex; display: flex; }
+  #alarm.flash { background: #b83a24; }
+  #alarm h1 { font-size: 64px; margin: 0 0 30px; }
+  #alarm button { font-size: 34px; padding: 22px 70px; border-radius: 20px; border: 0; background: #fff; color: #b83a24; font-weight: 700; }
+  #dim { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: #000; opacity: .62; z-index: 25; display: none; }
+  #setupmsg { background: #fff4d6; color: #6b4f00; padding: 10px 20px; font-size: 17px; display: none; }
+
+  /* phones: stack the home columns */
+  @media (max-width: 760px) {
+    #top { height: 62px; padding: 0 14px; } #time { font-size: 32px; } #date { font-size: 14px; } #weather { font-size: 17px; }
+    #home { -webkit-flex-direction: column; flex-direction: column; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    #home > .grow { -webkit-flex: none; flex: none; } #side { width: auto; margin: 10px 0 0; }
+    .tile { width: 46%; width: calc(50% - 12px); height: 132px; } .tile .em { font-size: 36px; line-height: 42px; }
+    .note { width: 46%; width: calc(50% - 14px); }
+    #shopL, #timL { -webkit-flex-direction: column; flex-direction: column; }
+    #toast { width: 92%; left: 4%; margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+<div id="app" class="fx col">
+  <div id="top" class="fx mid">
+    <div id="time">--:--</div>
+    <div id="date" class="grow"></div>
+    <div id="weather"></div>
+    <div id="sync" title="sync"></div>
+  </div>
+  <div id="setupmsg">Not connected to the Google Sheet yet. Open your setup link once on this device. Changes are saved on this device until then.</div>
+
+  <!-- HOME -->
+  <div id="home" class="view grow on">
+    <div class="grow scroll"><div id="tiles" class="fx wrap"></div></div>
+    <div id="side" class="scroll">
+      <div class="card" data-go="shop"><h3>Shopping <span id="shopCount"></span></h3><div id="homeShop"></div></div>
+      <div class="card" id="homeTimersCard" data-go="timers" style="display:none"><h3>Timers</h3><div id="homeTimers"></div></div>
+      <div class="card" data-go="notes"><h3>Latest note</h3><div id="homeNote"></div></div>
+    </div>
+  </div>
+
+  <!-- SHOPPING -->
+  <div id="shop" class="view grow col">
+    <div class="fx mid" style="margin-bottom:12px">
+      <input id="shopIn" class="bigin grow" type="text" placeholder="Add something to buy…" autocomplete="off" autocorrect="on">
+      <button id="shopAdd" class="btn" style="margin-left:10px">Add</button>
+    </div>
+    <div id="shopL" class="fx grow">
+      <div class="grow scroll" id="shopList"></div>
+      <div style="width:300px;margin-left:20px" class="scroll">
+        <h2>Quick add</h2>
+        <div id="quick"></div>
+        <button id="shopClear" class="btn ghost" style="margin-top:14px">Clear ticked items</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTES -->
+  <div id="notes" class="view grow col">
+    <div class="fx mid" style="margin-bottom:14px">
+      <h2 class="grow" style="margin:0">Notes wall</h2>
+      <button id="newNote" class="btn">+ Write a note</button>
+      <button id="newDraw" class="btn" style="margin-left:10px;background:#5a6fd6">&#9999;&#65039; Draw</button>
+    </div>
+    <div class="grow scroll"><div id="wall" class="fx wrap"></div></div>
+  </div>
+
+  <!-- TIMERS -->
+  <div id="timers" class="view grow">
+    <div id="timL" class="fx grow">
+      <div class="grow scroll" style="margin-right:20px">
+        <h2>Running</h2>
+        <div id="timerList"></div>
+        <h2 style="margin-top:14px">Start a timer</h2>
+        <div id="presets" class="fx wrap"></div>
+        <div class="fx mid" style="margin-top:4px">
+          <button class="btn ghost" data-adj="-5">&minus;5</button>
+          <button class="btn ghost" data-adj="-1" style="margin-left:6px">&minus;1</button>
+          <div id="customMin" style="font-size:30px;width:120px;text-align:center">10 min</div>
+          <button class="btn ghost" data-adj="1">+1</button>
+          <button class="btn ghost" data-adj="5" style="margin-left:6px">+5</button>
+          <button id="customGo" class="btn" style="margin-left:14px">Start</button>
+        </div>
+      </div>
+      <div style="width:350px" class="scroll">
+        <div class="card">
+          <h3>Convert</h3>
+          <div class="fx mid">
+            <input id="cvAmt" class="bigin" type="number" value="1" style="width:90px;padding:10px">
+            <select id="cvUnit" class="bigin grow" style="margin-left:8px;padding:10px"></select>
+          </div>
+          <select id="cvIng" class="bigin" style="width:100%;margin-top:8px;padding:10px"></select>
+          <table class="conv" id="cvOut" style="margin-top:8px"></table>
+          <div class="muted" style="font-size:13px">1 cup = 250 ml. Weights are approximate.</div>
+        </div>
+        <div class="card">
+          <h3>Oven temperature</h3>
+          <div class="fx mid">
+            <input id="tIn" class="bigin" type="number" value="180" style="width:110px;padding:10px">
+            <select id="tUnit" class="bigin" style="margin-left:8px;padding:10px"><option value="C">&deg;C</option><option value="F">&deg;F</option></select>
+            <div id="tOut" style="font-size:22px;margin-left:12px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tabs" class="fx">
+    <div class="tab on" data-go="home"><span class="ti">&#127968;</span>Home</div>
+    <div class="tab" data-go="shop"><span class="ti">&#128221;</span>Shopping<span class="badge" id="bShop" style="display:none"></span></div>
+    <div class="tab" data-go="notes"><span class="ti">&#128204;</span>Notes</div>
+    <div class="tab" data-go="timers"><span class="ti">&#9200;</span>Timers<span class="badge" id="bTim" style="display:none"></span></div>
+  </div>
+</div>
+<div id="ov"></div>
+<div id="toast"><div class="grow" id="toastTx"></div><button id="toastBtn">Undo</button></div>
+<div id="alarm" class="col mid"><div style="margin:auto"><h1 id="alarmTx"></h1><button id="alarmStop">Stop</button></div></div>
+<div id="dim"></div>
+
+<script>
+(function () {
+'use strict';
+
+// ---------------- helpers ----------------
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function now() { return new Date().getTime(); }
+function newId() { return 'k' + now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function load(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function pad(n) { return n < 10 ? '0' + n : '' + n; }
+function closest(el, attr) { while (el && el !== document) { if (el.getAttribute && el.getAttribute(attr) != null) return el; el = el.parentNode; } return null; }
+var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+function ago(t) {
+  if (!t) return '';
+  var s = Math.max(0, Math.round((now() - t) / 1000));
+  if (s < 60) return 'just now';
+  var m = Math.round(s / 60); if (m < 60) return m + ' min ago';
+  var h = Math.floor(m / 60); if (h < 24) return h + ' h ago';
+  var d = Math.floor(h / 24); if (d === 1) return 'yesterday';
+  if (d < 7) return d + ' days ago';
+  var dt = new Date(t); return dt.getDate() + ' ' + MONTHS[dt.getMonth()].slice(0, 3);
+}
+
+// ---------------- config (setup link) ----------------
+var cfg = load('hub.cfg', null);
+(function readHash() {
+  var h = location.hash.replace(/^#/, ''), p = {};
+  if (!h) return;
+  h.split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) p[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
+  if (p.api && p.key) { cfg = { api: p.api, key: p.key }; save('hub.cfg', cfg); }
+  // The hash stays in the address so "Add to Home Screen" keeps the setup.
+})();
+
+// ---------------- data + sync ----------------
+var EMPTY = { people: [], buttons: [], latest: {}, recent: [], shopping: [], notes: [] };
+var state = load('hub.state', null) || JSON.parse(JSON.stringify(EMPTY));
+var queue = load('hub.queue', []);
+var busy = false, fails = 0, retryT = null, lastErr = '';
+
+function applyLocal(st, op) {
+  var i;
+  if (op.op === 'log') {
+    for (i = 0; i < st.recent.length; i++) if (st.recent[i].id === op.id) return;
+    st.recent.unshift({ id: op.id, at: op.at, button: op.button, person: op.person });
+    var L = st.latest[op.button];
+    if (!L || op.at >= L.at) st.latest[op.button] = { id: op.id, at: op.at, person: op.person };
+  } else if (op.op === 'logUndo') {
+    var btn = null;
+    st.recent = st.recent.filter(function (r) { if (r.id === op.id) { btn = r.button; return false; } return true; });
+    if (btn === null) { for (var b in st.latest) if (st.latest[b].id === op.id) btn = b; }
+    if (btn !== null) {
+      delete st.latest[btn];
+      st.recent.forEach(function (r) {
+        if (r.button === btn && (!st.latest[btn] || r.at > st.latest[btn].at)) st.latest[btn] = { id: r.id, at: r.at, person: r.person };
+      });
+    }
+  } else if (op.op === 'shopAdd') {
+    for (i = 0; i < st.shopping.length; i++) if (st.shopping[i].id === op.id) return;
+    st.shopping.push({ id: op.id, item: op.item, by: op.by || '', at: op.at, done: 0 });
+  } else if (op.op === 'shopDone') {
+    st.shopping.forEach(function (s) { if (s.id === op.id) s.done = op.done ? op.at : 0; });
+  } else if (op.op === 'shopClear') {
+    st.shopping = st.shopping.filter(function (s) { return !s.done; });
+  } else if (op.op === 'noteAdd') {
+    for (i = 0; i < st.notes.length; i++) if (st.notes[i].id === op.id) return;
+    st.notes.push({ id: op.id, kind: op.kind, text: op.text || '', colour: op.colour || '', strokes: op.strokes || '', by: op.by || '', at: op.at });
+  } else if (op.op === 'noteDelete') {
+    st.notes = st.notes.filter(function (n) { return n.id !== op.id; });
+  }
+}
+
+function setServerState(s) {
+  var st = { people: s.people || [], buttons: s.buttons || [], latest: s.latest || {}, recent: s.recent || [],
+             shopping: s.shopping || [], notes: s.notes || [] };
+  queue.forEach(function (op) { applyLocal(st, op); });   // keep changes not yet sent
+  state = st;
+  save('hub.state', state);
+  renderAll();
+}
+
+function act(op) {
+  op.at = op.at || now();
+  applyLocal(state, op);
+  queue.push(op);
+  save('hub.queue', queue);
+  save('hub.state', state);
+  renderAll();
+  flush();
+}
+
+function request(method, payload, cb) {
+  if (!cfg) { cb('not set up'); return; }
+  var x = new XMLHttpRequest(), done = false;
+  var url = cfg.api, body = null;
+  if (method === 'GET') {
+    url += (url.indexOf('?') < 0 ? '?' : '&') + 'key=' + encodeURIComponent(cfg.key) + '&t=' + now();
+    if (payload) url += '&d=' + encodeURIComponent(JSON.stringify(payload));
+  } else {
+    payload.key = cfg.key;
+    body = JSON.stringify(payload);
+  }
+  var timer = setTimeout(function () { if (done) return; done = true; try { x.abort(); } catch (e) {} cb('timeout'); }, 30000);
+  x.onreadystatechange = function () {
+    if (x.readyState !== 4 || done) return;
+    done = true; clearTimeout(timer);
+    if (x.status !== 200) { cb('http ' + x.status); return; }
+    var r; try { r = JSON.parse(x.responseText); } catch (e) { cb('bad reply'); return; }
+    if (!r.ok) { cb(r.error || 'error'); return; }
+    cb(null, r);
+  };
+  try {
+    x.open(method, url, true);
+    if (body) x.setRequestHeader('Content-Type', 'text/plain;charset=utf-8');
+    x.send(body);
+  } catch (e) { done = true; clearTimeout(timer); cb('send failed'); }
+}
+
+function flush() {
+  if (busy || !cfg || !queue.length) { renderSync(); return; }
+  busy = true; renderSync();
+  var sending = queue.slice(0, 15);
+  request('POST', { ops: sending }, function (err, res) {
+    if (err && err !== 'bad key') {
+      // Some old browsers lose POST replies across Google's redirect: retry small changes as GET.
+      var small = encodeURIComponent(JSON.stringify({ ops: sending })).length < 1500;
+      if (small) { request('GET', { ops: sending }, done); return; }
+    }
+    done(err, res);
+  });
+  function done(err, res) {
+    busy = false;
+    if (err) { failed(err); return; }
+    fails = 0; lastErr = '';
+    queue.splice(0, sending.length);
+    save('hub.queue', queue);
+    setServerState(res);
+    if (queue.length) flush(); else renderSync();
+  }
+}
+
+function failed(err) {
+  fails++; lastErr = err; renderSync();
+  clearTimeout(retryT);
+  retryT = setTimeout(function () { if (queue.length) flush(); else pull(); }, Math.min(60000, 5000 * fails));
+}
+
+function pull() {
+  if (busy || !cfg) return;
+  if (queue.length) { flush(); return; }
+  busy = true; renderSync();
+  request('GET', null, function (err, res) {
+    busy = false;
+    if (err) { failed(err); return; }
+    fails = 0; lastErr = '';
+    if (!queue.length) setServerState(res); else flush();
+    renderSync();
+  });
+}
+
+function renderSync() {
+  var el = $('sync');
+  $('setupmsg').style.display = cfg ? 'none' : 'block';
+  if (!cfg) { el.className = ''; return; }
+  el.className = fails ? 'err' : (queue.length || busy ? 'wait' : 'ok');
+  el.title = fails ? ('Not syncing: ' + lastErr) : (queue.length ? queue.length + ' change(s) waiting' : 'Synced');
+}
+
+// ---------------- views ----------------
+var view = 'home';
+function go(v) {
+  view = v;
+  ['home', 'shop', 'notes', 'timers'].forEach(function (n) { $(n).className = $(n).className.replace(/ ?\bon\b/g, '') + (n === v ? ' on' : ''); });
+  var tabs = document.querySelectorAll('.tab');
+  for (var i = 0; i < tabs.length; i++) tabs[i].className = 'tab' + (tabs[i].getAttribute('data-go') === v ? ' on' : '');
+  renderAll();
+}
+
+function person(name) {
+  for (var i = 0; i < state.people.length; i++) if (state.people[i].name === name) return state.people[i];
+  return null;
+}
+function personHtml(p, small, sel) {
+  return '<div class="person' + (small ? ' sm' : '') + (sel ? ' sel' : '') + '" data-person="' + esc(p.name) + '">' +
+    '<div class="av" style="background:' + esc(p.colour) + '">' + esc(p.name.charAt(0).toUpperCase()) + '</div>' + esc(p.name) + '</div>';
+}
+
+function renderAll() {
+  renderHome();
+  if (view === 'shop') renderShop();
+  if (view === 'notes') renderNotes();
+  if (view === 'timers') renderTimers();
+  var open = state.shopping.filter(function (s) { return !s.done; }).length;
+  $('bShop').style.display = open ? 'block' : 'none'; $('bShop').innerHTML = open;
+  $('bTim').style.display = timers.length ? 'block' : 'none'; $('bTim').innerHTML = timers.length;
+  renderSync();
+}
+
+// ---- home ----
+function isDue(b) {
+  if (!b.warn) return false;
+  var L = state.latest[b.label];
+  return !!L && now() - L.at > b.warn * 3600000;   // never tapped yet = not overdue
+}
+
+function renderHome() {
+  var h = '';
+  if (!state.buttons.length) h = '<div class="muted" style="padding:20px">Buttons appear here once the Google Sheet is connected.</div>';
+  state.buttons.forEach(function (b, i) {
+    var L = state.latest[b.label], st;
+    if (L) {
+      var p = person(L.person);
+      st = ago(L.at) + (L.person ? ' &middot; <span class="who" style="color:' + esc(p ? p.colour : '#555') + '">' + esc(L.person) + '</span>' : '');
+    } else st = 'not yet';
+    h += '<div class="tile' + (isDue(b) ? ' due' : '') + '" data-btn="' + i + '"><div class="em">' + esc(b.emoji) +
+         '</div><div class="lb">' + esc(b.label) + '</div><div class="st">' + st + '</div></div>';
+  });
+  $('tiles').innerHTML = h;
+
+  var open = state.shopping.filter(function (s) { return !s.done; });
+  $('shopCount').innerHTML = open.length ? open.length + ' to buy' : '';
+  $('homeShop').innerHTML = open.length
+    ? open.slice(0, 7).map(function (s) { return '<div class="mini">&bull; ' + esc(s.item) + '</div>'; }).join('') +
+      (open.length > 7 ? '<div class="muted">+ ' + (open.length - 7) + ' more</div>' : '')
+    : '<div class="muted">Nothing on the list.</div>';
+
+  $('homeTimersCard').style.display = timers.length ? 'block' : 'none';
+  $('homeTimers').innerHTML = timers.map(function (t) {
+    return '<div class="mini"><b>' + esc(t.name) + '</b> &nbsp;' + fmtLeft(t.end - now()) + '</div>';
+  }).join('');
+
+  var n = newestNote();
+  if (!n) $('homeNote').innerHTML = '<div class="muted">No notes yet.</div>';
+  else if (n.kind === 'draw') {
+    $('homeNote').innerHTML = '<canvas id="homeCv" width="296" height="166"></canvas><div class="muted">' + esc(n.by ? 'From ' + n.by + ', ' : '') + ago(n.at) + '</div>';
+    drawStrokes($('homeCv'), n.strokes);
+  } else {
+    $('homeNote').innerHTML = '<div style="font-size:19px;white-space:pre-wrap;word-wrap:break-word;max-height:150px;overflow:hidden;background:' +
+      esc(n.colour || '#fff3a8') + ';padding:10px;border-radius:6px">' + esc(n.text) + '</div><div class="muted" style="margin-top:4px">' +
+      esc(n.by ? 'From ' + n.by + ', ' : '') + ago(n.at) + '</div>';
+  }
+}
+
+function newestNote() {
+  var n = null;
+  state.notes.forEach(function (x) { if (!n || x.at > n.at) n = x; });
+  return n;
+}
+
+// tap a log button -> who did it?
+function tapButton(i) {
+  var b = state.buttons[i];
+  if (!b) return;
+  var h = '<div class="panel"><h2>' + esc(b.emoji) + ' ' + esc(b.label) + ' &mdash; who?</h2><div class="fx wrap">';
+  state.people.forEach(function (p) { h += personHtml(p, false); });
+  h += '</div><div style="text-align:right;margin-top:6px"><button class="btn ghost" data-close>Cancel</button></div></div>';
+  overlay(h, function (el) {
+    var p = closest(el, 'data-person');
+    if (p) {
+      var who = p.getAttribute('data-person');
+      var id = newId();
+      act({ op: 'log', id: id, button: b.label, person: who });
+      closeOverlay();
+      toast(b.emoji + ' ' + b.label + ' &mdash; ' + esc(who), function () { act({ op: 'logUndo', id: id }); });
+    }
+  });
+}
+
+// ---- shopping ----
+var QUICK = ['Milk', 'Bread', 'Eggs', 'Butter', 'Cheese', 'Coffee', 'Tea', 'Sugar', 'Fruit', 'Veg', 'Chicken', 'Mince',
+             'Toilet paper', 'Dishwashing liquid', 'Pet food', 'School lunch'];
+function addShop(txt) {
+  txt = String(txt || '').replace(/^\s+|\s+$/g, '');
+  if (!txt) return;
+  var low = txt.toLowerCase();
+  for (var i = 0; i < state.shopping.length; i++) {
+    var s = state.shopping[i];
+    if (!s.done && s.item.toLowerCase() === low) { toast(esc(txt) + ' is already on the list'); return; }
+  }
+  act({ op: 'shopAdd', id: newId(), item: txt.charAt(0).toUpperCase() + txt.slice(1) });
+}
+function renderShop() {
+  var list = state.shopping.slice().sort(function (a, b) {
+    if (!!a.done !== !!b.done) return a.done ? 1 : -1;
+    return a.at - b.at;
+  });
+  $('shopList').innerHTML = list.length ? list.map(function (s) {
+    return '<div class="item fx mid' + (s.done ? ' done' : '') + '" data-shop="' + esc(s.id) + '"><div class="box">' +
+      (s.done ? '&#10003;' : '') + '</div><div class="grow">' + esc(s.item) + '</div></div>';
+  }).join('') : '<div class="muted" style="padding:20px 4px">The list is empty. Add items above or tap a quick-add button.</div>';
+  $('quick').innerHTML = QUICK.map(function (q) { return '<span class="chip" data-quick="' + esc(q) + '">+ ' + esc(q) + '</span>'; }).join('');
+}
+
+// ---- notes ----
+var NOTE_COLOURS = ['#fff3a8', '#ffd1dc', '#cfe8ff', '#d4f5c9', '#ffe0b2'];
+function renderNotes() {
+  var notes = state.notes.slice().sort(function (a, b) { return b.at - a.at; });
+  if (!notes.length) { $('wall').innerHTML = '<div class="muted" style="padding:20px">No notes yet. Write one or draw something!</div>'; return; }
+  $('wall').innerHTML = notes.map(function (n) {
+    var by = '<div class="by">' + (n.by ? esc(n.by) + ' &middot; ' : '') + ago(n.at) + '</div>';
+    if (n.kind === 'draw') return '<div class="note drawing" data-note="' + esc(n.id) + '"><canvas width="212" height="119" data-cv="' + esc(n.id) + '"></canvas>' + by + '</div>';
+    return '<div class="note" data-note="' + esc(n.id) + '" style="background:' + esc(n.colour || NOTE_COLOURS[0]) + '"><div class="tx">' + esc(n.text) + '</div>' + by + '</div>';
+  }).join('');
+  notes.forEach(function (n) {
+    if (n.kind !== 'draw') return;
+    var c = document.querySelector('canvas[data-cv="' + n.id + '"]');
+    if (c) drawStrokes(c, n.strokes);
+  });
+}
+function findNote(id) { for (var i = 0; i < state.notes.length; i++) if (state.notes[i].id === id) return state.notes[i]; return null; }
+
+function openNote(id) {
+  var n = findNote(id);
+  if (!n) return;
+  var body = n.kind === 'draw'
+    ? '<canvas id="bigCv" width="760" height="426" style="background:#fff;border-radius:8px;display:block"></canvas>'
+    : '<div style="font-size:30px;white-space:pre-wrap;word-wrap:break-word;background:' + esc(n.colour || NOTE_COLOURS[0]) +
+      ';padding:20px;border-radius:8px;min-width:500px;max-width:760px">' + esc(n.text) + '</div>';
+  overlay('<div class="panel">' + body + '<div class="fx mid" style="margin-top:14px"><div class="grow muted">' +
+    esc(n.by ? 'From ' + n.by + ', ' : '') + ago(n.at) + '</div><button class="btn red" id="delNote">Remove</button>' +
+    '<button class="btn ghost" data-close style="margin-left:10px">Close</button></div></div>', function (el) {
+    if (el.id === 'delNote') { act({ op: 'noteDelete', id: id }); closeOverlay(); }
+  });
+  if (n.kind === 'draw') drawStrokes($('bigCv'), n.strokes);
+}
+
+function fromPicker() {
+  return '<div class="muted" style="margin:12px 0 4px">From:</div><div class="fx wrap" id="fromRow">' +
+    state.people.map(function (p) { return personHtml(p, true); }).join('') + '</div>';
+}
+function selectFrom(el) {
+  var p = closest(el, 'data-person');
+  if (!p) return false;
+  var all = document.querySelectorAll('#fromRow .person');
+  var was = /\bsel\b/.test(p.className);
+  for (var i = 0; i < all.length; i++) all[i].className = 'person sm';
+  if (!was) p.className = 'person sm sel';
+  return true;
+}
+function chosenFrom() { var s = document.querySelector('#fromRow .sel'); return s ? s.getAttribute('data-person') : ''; }
+
+function writeNote() {
+  var colour = NOTE_COLOURS[0];
+  overlay('<div class="panel" style="width:700px"><h2>Write a note</h2>' +
+    '<textarea id="noteTx" class="bigin" style="width:100%;height:170px;font-size:24px" maxlength="400"></textarea>' +
+    '<div class="fx mid" style="margin-top:10px">' + NOTE_COLOURS.map(function (c, i) {
+      return '<div class="sw' + (i ? '' : ' sel') + '" data-sw="' + c + '" style="background:' + c + '"></div>'; }).join('') + '</div>' +
+    fromPicker() +
+    '<div style="text-align:right;margin-top:8px"><button class="btn ghost" data-close>Cancel</button>' +
+    '<button class="btn" id="saveNote" style="margin-left:10px">Put it on the wall</button></div></div>', function (el) {
+    if (el.getAttribute('data-sw')) {
+      colour = el.getAttribute('data-sw');
+      var sws = document.querySelectorAll('#ov .sw');
+      for (var i = 0; i < sws.length; i++) sws[i].className = 'sw' + (sws[i] === el ? ' sel' : '');
+      $('noteTx').style.background = colour;
+      return;
+    }
+    if (selectFrom(el)) return;
+    if (el.id === 'saveNote') {
+      var t = $('noteTx').value.replace(/^\s+|\s+$/g, '');
+      if (!t) return;
+      act({ op: 'noteAdd', id: newId(), kind: 'text', text: t, colour: colour, by: chosenFrom() });
+      closeOverlay(); go('notes');
+    }
+  });
+  $('noteTx').style.background = colour;
+  setTimeout(function () { $('noteTx').focus(); }, 50);
+}
+
+// ---- drawing ----
+// Strokes are stored in a 1000 x 560 space: [{c:"#222",w:6,p:[x,y,x,y,...]}, ...]
+var PENS = ['#222222', '#e0583e', '#2f6fd6', '#2f8f4f', '#f0a020', '#8e44ad'];
+function drawStrokes(cv, data) {
+  var strokes; try { strokes = typeof data === 'string' ? JSON.parse(data || '[]') : data; } catch (e) { strokes = []; }
+  var g = cv.getContext('2d'), k = cv.width / 1000;
+  g.clearRect(0, 0, cv.width, cv.height);
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  (strokes || []).forEach(function (s) {
+    var p = s.p; if (!p || p.length < 2) return;
+    g.strokeStyle = s.c; g.lineWidth = Math.max(1, s.w * k);
+    g.beginPath(); g.moveTo(p[0] * k, p[1] * k);
+    if (p.length === 2) g.lineTo(p[0] * k + 0.1, p[1] * k);
+    for (var i = 2; i < p.length; i += 2) g.lineTo(p[i] * k, p[i + 1] * k);
+    g.stroke();
+  });
+}
+
+function drawNote() {
+  var pen = PENS[0], strokes = [], cur = null;
+  // fit the pad on screen: leave room for the toolbar, the "from" row and the buttons
+  var W = Math.round(Math.min(820, window.innerWidth - 90, (window.innerHeight - 270) / 0.56)), Hh = Math.round(W * 0.56);
+  overlay('<div class="panel"><div class="fx mid" style="margin-bottom:10px"><h2 class="grow" style="margin:0">Draw something</h2>' +
+    PENS.map(function (c, i) { return '<div class="sw' + (i ? '' : ' sel') + '" data-pen="' + c + '" style="background:' + c + '"></div>'; }).join('') +
+    '<button class="btn ghost" id="dUndo" style="margin-left:6px">Undo</button></div>' +
+    '<canvas id="dCv" width="' + W + '" height="' + Hh + '" style="background:#fff;border-radius:8px;display:block;border:2px solid #ddd5c7"></canvas>' +
+    '<div class="fx" style="margin-top:10px"><div class="grow fx mid wrap" id="fromRow"><span class="muted" style="margin-right:10px">From:</span>' +
+    state.people.map(function (p) { return personHtml(p, true); }).join('') + '</div>' +
+    '<div style="-webkit-align-self:flex-end;align-self:flex-end;white-space:nowrap"><button class="btn ghost" data-close>Cancel</button>' +
+    '<button class="btn" id="dSave" style="margin-left:10px">Put it on the wall</button></div></div></div>', function (el) {
+    if (el.getAttribute('data-pen')) {
+      pen = el.getAttribute('data-pen');
+      var sws = document.querySelectorAll('#ov .sw');
+      for (var i = 0; i < sws.length; i++) sws[i].className = 'sw' + (sws[i] === el ? ' sel' : '');
+      return;
+    }
+    if (selectFrom(el)) return;
+    if (el.id === 'dUndo') { strokes.pop(); drawStrokes(cv, strokes); return; }
+    if (el.id === 'dSave') {
+      if (!strokes.length) return;
+      var json = JSON.stringify(strokes);
+      if (json.length > 45000) { toast('That drawing is too detailed to save. Try Undo on a few lines.'); return; }
+      act({ op: 'noteAdd', id: newId(), kind: 'draw', strokes: json, by: chosenFrom() });
+      closeOverlay(); go('notes');
+    }
+  });
+  var cv = $('dCv'), k = 1000 / W;
+  function pt(e) {
+    var t = e.touches ? e.touches[0] || e.changedTouches[0] : e;
+    var r = cv.getBoundingClientRect();
+    return [Math.round((t.clientX - r.left) * k), Math.round((t.clientY - r.top) * k)];
+  }
+  function start(e) { e.preventDefault(); var p = pt(e); cur = { c: pen, w: 7, p: [p[0], p[1]] }; strokes.push(cur); drawStrokes(cv, strokes); }
+  function move(e) {
+    if (!cur) return; e.preventDefault();
+    var p = pt(e), q = cur.p, lx = q[q.length - 2], ly = q[q.length - 1];
+    if (Math.abs(p[0] - lx) + Math.abs(p[1] - ly) < 4) return;
+    q.push(p[0], p[1]);
+    var g = cv.getContext('2d'), s = 1 / k;
+    g.strokeStyle = cur.c; g.lineWidth = cur.w * s; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(lx * s, ly * s); g.lineTo(p[0] * s, p[1] * s); g.stroke();
+  }
+  function end() { cur = null; }
+  cv.addEventListener('touchstart', start, false); cv.addEventListener('touchmove', move, false); cv.addEventListener('touchend', end, false);
+  cv.addEventListener('mousedown', start, false); cv.addEventListener('mousemove', move, false);
+  document.addEventListener('mouseup', end, false);
+}
+
+// ---- timers ----
+var timers = load('hub.timers', []);
+var PRESETS = [['Eggs', 7], ['Rice', 15], ['Pasta', 10], ['Oven', 20], ['Tea', 4], ['Potatoes', 25], ['Pizza', 12], ['Homework', 30]];
+var customMin = 10;
+function fmtLeft(ms) {
+  if (ms <= 0) return '0:00';
+  var s = Math.ceil(ms / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+  s = s % 60;
+  return (h ? h + ':' + pad(m) : m) + ':' + pad(s);
+}
+function startTimer(name, min) {
+  timers.push({ id: newId(), name: name, end: now() + min * 60000 });
+  save('hub.timers', timers);
+  unlockAudio();
+  renderAll();
+}
+function renderTimers() {
+  $('timerList').innerHTML = timers.length ? timers.map(function (t) {
+    var left = t.end - now();
+    return '<div class="timer fx mid' + (left <= 0 ? ' ring' : '') + '"><div class="tl">' + fmtLeft(left) + '</div><div class="tn grow">' + esc(t.name) +
+      '</div><button class="btn ghost" data-plus="' + t.id + '">+1 min</button><button class="btn red" data-stop="' + t.id + '" style="margin-left:8px">Stop</button></div>';
+  }).join('') : '<div class="muted" style="margin-bottom:10px">No timers running.</div>';
+  $('presets').innerHTML = PRESETS.map(function (p) {
+    return '<div class="preset" data-preset="' + esc(p[0]) + '|' + p[1] + '"><b>' + p[1] + ' min</b>' + esc(p[0]) + '</div>';
+  }).join('');
+  $('customMin').innerHTML = customMin + ' min';
+}
+function stopTimer(id) {
+  timers = timers.filter(function (t) { return t.id !== id; });
+  save('hub.timers', timers);
+  if (!timers.some(function (t) { return t.end <= now(); })) stopAlarm();
+  renderAll();
+}
+
+// alarm sound (must be unlocked by a tap on iOS)
+var actx = null;
+function unlockAudio() {
+  if (actx) return;
+  var C = window.AudioContext || window.webkitAudioContext;
+  if (!C) return;
+  try {
+    actx = new C();
+    var b = actx.createBuffer(1, 1, 22050), s = actx.createBufferSource();
+    s.buffer = b; s.connect(actx.destination);
+    if (s.start) s.start(0); else s.noteOn(0);
+  } catch (e) { actx = null; }
+}
+function beep() {
+  if (!actx) return;
+  try {
+    [0, 0.32].forEach(function (d) {
+      var o = actx.createOscillator(), g = actx.createGain ? actx.createGain() : actx.createGainNode();
+      o.type = 'square'; o.frequency.value = 880; g.gain.value = 0.25;
+      o.connect(g); g.connect(actx.destination);
+      var t = actx.currentTime + d;
+      if (o.start) { o.start(t); o.stop(t + 0.2); } else { o.noteOn(t); o.noteOff(t + 0.2); }
+    });
+  } catch (e) {}
+}
+var alarmOn = false, alarmTick = 0;
+function startAlarm(names) {
+  $('alarmTx').innerHTML = '&#9200; ' + esc(names) + (names.indexOf(',') > 0 ? ' are' : ' is') + ' done!';
+  $('alarm').className = 'col mid on';
+  alarmOn = true;
+  $('dim').style.display = 'none';
+}
+function stopAlarm() { alarmOn = false; $('alarm').className = 'col mid'; }
+
+// ---- converter ----
+var UNITS = [['cup', 'cups', 250, 'v'], ['tbsp', 'tablespoons', 15, 'v'], ['tsp', 'teaspoons', 5, 'v'], ['ml', 'ml', 1, 'v'],
+             ['g', 'grams', 1, 'm'], ['oz', 'ounces', 28.35, 'm'], ['lb', 'pounds', 453.6, 'm']];
+// grams per 250 ml cup (approximate)
+var ING = [['Water / milk', 250], ['Cake flour', 140], ['White sugar', 210], ['Brown sugar', 200], ['Icing sugar', 130],
+           ['Butter', 230], ['Rice (raw)', 190], ['Oats', 90], ['Cocoa', 90], ['Honey / syrup', 350], ['Oil', 220]];
+function convert() {
+  var amt = parseFloat($('cvAmt').value) || 0;
+  var u = UNITS[$('cvUnit').selectedIndex], gPerMl = ING[$('cvIng').selectedIndex][1] / 250;
+  var ml = u[3] === 'v' ? amt * u[2] : amt * u[2] / gPerMl;
+  var g = ml * gPerMl;
+  function r(x) { return x >= 100 ? Math.round(x) : Math.round(x * 10) / 10; }
+  $('cvOut').innerHTML = '<tr><td><b>' + r(g) + '</b> g</td><td><b>' + r(ml) + '</b> ml</td></tr>' +
+    '<tr><td><b>' + r(ml / 250) + '</b> cups</td><td><b>' + r(ml / 15) + '</b> tbsp</td></tr>' +
+    '<tr><td><b>' + r(g / 28.35) + '</b> oz</td><td><b>' + r(ml / 5) + '</b> tsp</td></tr>';
+  var t = parseFloat($('tIn').value) || 0;
+  $('tOut').innerHTML = $('tUnit').value === 'C' ? '= ' + Math.round(t * 9 / 5 + 32) + ' &deg;F' : '= ' + Math.round((t - 32) * 5 / 9) + ' &deg;C';
+}
+
+// ---------------- overlay + toast ----------------
+var ovHandler = null;
+function overlay(html, handler) { $('ov').innerHTML = html; $('ov').className = 'on'; ovHandler = handler; }
+function closeOverlay() { $('ov').className = ''; $('ov').innerHTML = ''; ovHandler = null; }
+var toastT = null, toastUndo = null;
+function toast(html, undo) {
+  $('toastTx').innerHTML = html;
+  $('toastBtn').style.display = undo ? 'block' : 'none';
+  toastUndo = undo || null;
+  $('toast').className = 'on';
+  clearTimeout(toastT);
+  toastT = setTimeout(function () { $('toast').className = ''; toastUndo = null; }, undo ? 7000 : 3000);
+}
+
+// ---------------- clock, weather, night dimming ----------------
+function wx(code, day) {
+  if (code === 0 || code === 1) return day ? '&#9728;&#65039;' : '&#127769;';
+  if (code === 2) return '&#9925;';
+  if (code === 3 || code === 45 || code === 48) return '&#9729;&#65039;';
+  if (code >= 71 && code <= 77 || code === 85 || code === 86) return '&#10052;&#65039;';
+  if (code >= 95) return '&#9889;';
+  if (code >= 51) return '&#9748;';
+  return '';
+}
+function loadWeather() {
+  var x = new XMLHttpRequest();
+  x.onreadystatechange = function () {
+    if (x.readyState !== 4 || x.status !== 200) return;
+    try {
+      var j = JSON.parse(x.responseText), c = j.current, d = j.daily;
+      var rain = d.precipitation_probability_max ? d.precipitation_probability_max[0] : 0;
+      $('weather').innerHTML = wx(c.weather_code, c.is_day) + ' ' + Math.round(c.temperature_2m) + '&deg;' +
+        '<small>&uarr;' + Math.round(d.temperature_2m_max[0]) + '&deg; &darr;' + Math.round(d.temperature_2m_min[0]) + '&deg;' +
+        (rain >= 20 ? ' &middot; &#9748; ' + rain + '%' : '') + '</small>';
+    } catch (e) {}
+  };
+  x.open('GET', 'weather.json?t=' + now(), true);
+  x.send();
+}
+
+var wakeUntil = 0;
+function tick() {
+  var d = new Date();
+  $('time').innerHTML = pad(d.getHours()) + ':' + pad(d.getMinutes());
+  $('date').innerHTML = DAYS[d.getDay()] + '<br>' + d.getDate() + ' ' + MONTHS[d.getMonth()];
+
+  // timers
+  var ringing = timers.filter(function (t) { return t.end <= now(); });
+  if (ringing.length && !alarmOn) startAlarm(ringing.map(function (t) { return t.name; }).join(', '));
+  if (alarmOn) { alarmTick++; $('alarm').className = 'col mid on' + (alarmTick % 2 ? ' flash' : ''); beep(); }
+  if (timers.length) {
+    if (view === 'timers') renderTimers();
+    $('homeTimers').innerHTML = timers.map(function (t) {
+      return '<div class="mini"><b>' + esc(t.name) + '</b> &nbsp;' + fmtLeft(t.end - now()) + '</div>';
+    }).join('');
+  }
+
+  // dim the screen at night (22:00-06:00) until someone touches it
+  var h = d.getHours(), night = h >= 22 || h < 6;
+  $('dim').style.display = night && now() > wakeUntil && !alarmOn ? 'block' : 'none';
+}
+
+// ---------------- events ----------------
+document.addEventListener('click', function (e) {
+  var el = e.target, ov = $('ov');
+  if (ov.contains(el)) {
+    // tapping the dark area around a pop-up closes it
+    if (el === ov || closest(el, 'data-close')) { closeOverlay(); return; }
+    // pass the nearest meaningful element (one with an id or a data- marker) to the pop-up's handler
+    var target = el;
+    while (target && target !== ov && !target.id && target.getAttribute('data-person') == null &&
+           target.getAttribute('data-sw') == null && target.getAttribute('data-pen') == null) target = target.parentNode;
+    if (ovHandler && target && target !== ov) ovHandler(target);
+    return;
+  }
+  var g = closest(el, 'data-go'); if (g) { go(g.getAttribute('data-go')); return; }
+  var b = closest(el, 'data-btn'); if (b) { tapButton(+b.getAttribute('data-btn')); return; }
+  var s = closest(el, 'data-shop');
+  if (s) {
+    var id = s.getAttribute('data-shop'), it = null;
+    state.shopping.forEach(function (x) { if (x.id === id) it = x; });
+    if (it) act({ op: 'shopDone', id: id, done: !it.done });
+    return;
+  }
+  var q = closest(el, 'data-quick'); if (q) { addShop(q.getAttribute('data-quick')); return; }
+  var n = closest(el, 'data-note'); if (n) { openNote(n.getAttribute('data-note')); return; }
+  var pr = closest(el, 'data-preset');
+  if (pr) { var a = pr.getAttribute('data-preset').split('|'); startTimer(a[0], +a[1]); return; }
+  var adj = closest(el, 'data-adj');
+  if (adj) { customMin = Math.max(1, Math.min(600, customMin + (+adj.getAttribute('data-adj')))); $('customMin').innerHTML = customMin + ' min'; return; }
+  var pl = closest(el, 'data-plus');
+  if (pl) { timers.forEach(function (t) { if (t.id === pl.getAttribute('data-plus')) t.end = Math.max(t.end, now()) + 60000; }); save('hub.timers', timers); stopAlarm(); renderAll(); return; }
+  var st = closest(el, 'data-stop'); if (st) { stopTimer(st.getAttribute('data-stop')); return; }
+}, false);
+
+$('shopAdd').addEventListener('click', function () { addShop($('shopIn').value); $('shopIn').value = ''; }, false);
+$('shopIn').addEventListener('keydown', function (e) { if (e.keyCode === 13) { addShop($('shopIn').value); $('shopIn').value = ''; $('shopIn').blur(); } }, false);
+$('shopClear').addEventListener('click', function () {
+  if (!state.shopping.some(function (s) { return s.done; })) return;
+  act({ op: 'shopClear', id: newId() });
+}, false);
+$('newNote').addEventListener('click', writeNote, false);
+$('newDraw').addEventListener('click', drawNote, false);
+$('customGo').addEventListener('click', function () { startTimer(customMin + ' min timer', customMin); }, false);
+$('toastBtn').addEventListener('click', function () { if (toastUndo) toastUndo(); toastUndo = null; $('toast').className = ''; }, false);
+$('alarmStop').addEventListener('click', function () {
+  timers = timers.filter(function (t) { return t.end > now(); });
+  save('hub.timers', timers); stopAlarm(); renderAll();
+}, false);
+$('dim').addEventListener('click', function () { wakeUntil = now() + 120000; tick(); }, false);
+['touchend', 'click'].forEach(function (ev) { document.addEventListener(ev, unlockAudio, false); });
+
+// stop the whole page bouncing when dragged (keep scrolling inside lists)
+document.addEventListener('touchmove', function (e) {
+  var el = e.target;
+  while (el && el !== document.body) {
+    if (el.className && typeof el.className === 'string' && /\bscroll\b|\bpanel\b/.test(el.className)) return;
+    if (el.tagName === 'CANVAS' || el.tagName === 'TEXTAREA') return;
+    el = el.parentNode;
+  }
+  e.preventDefault();
+}, false);
+
+$('cvUnit').innerHTML = UNITS.map(function (u) { return '<option>' + u[1] + '</option>'; }).join('');
+$('cvIng').innerHTML = ING.map(function (i) { return '<option>' + i[0] + '</option>'; }).join('');
+['cvAmt', 'cvUnit', 'cvIng', 'tIn', 'tUnit'].forEach(function (id) {
+  $(id).addEventListener('input', convert, false); $(id).addEventListener('change', convert, false);
+});
+
+// ---------------- start ----------------
+renderAll();
+convert();
+tick();
+loadWeather();
+setInterval(tick, 1000);
+setInterval(loadWeather, 30 * 60000);
+setInterval(function () { if (view === 'home' || view === 'notes') renderAll(); }, 60000);   // refresh "x min ago"
+setInterval(function () { if (!document.hidden && !document.webkitHidden) pull(); }, 30000);
+// Reload once a night to pick up page updates (only if nothing is waiting).
+setInterval(function () {
+  var d = new Date();
+  if (d.getHours() === 3 && d.getMinutes() < 5 && !queue.length && !timers.length && now() - startedAt > 3600000) location.reload();
+}, 60000);
+var startedAt = now();
+if (queue.length) flush(); else pull();
+})();
+</script>
+</body>
+</html>
