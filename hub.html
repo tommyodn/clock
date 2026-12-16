@@ -258,6 +258,8 @@
 (function () {
 'use strict';
 
+var VERSION = '4';   // keep in step with version.txt
+
 // ---------------- helpers ----------------
 function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -925,7 +927,8 @@ $('alarmStop').addEventListener('click', function () {
 }, false);
 $('dim').addEventListener('click', function () { wakeUntil = now() + 120000; tick(); }, false);
 $('sync').addEventListener('click', function () {
-  toast(cfg ? esc($('sync').title) + (fails ? ' &middot; retrying' : '') : 'Not connected: open your setup link on this device.');
+  toast((cfg ? esc($('sync').title) + (fails ? ' &middot; retrying' : '') : 'Not connected: open your setup link on this device.') +
+        ' &middot; version ' + VERSION);
   if (fails) { fails = 0; if (queue.length) flush(); else pull(); }
 }, false);
 ['touchend', 'click'].forEach(function (ev) { document.addEventListener(ev, unlockAudio, false); });
@@ -956,12 +959,27 @@ setInterval(tick, 1000);
 setInterval(loadWeather, 30 * 60000);
 setInterval(function () { if (view === 'home' || view === 'notes') renderAll(); }, 60000);   // refresh "x min ago"
 setInterval(function () { if (!document.hidden && !document.webkitHidden) pull(); }, 30000);
-// Reload once a night to pick up page updates (only if nothing is waiting).
-setInterval(function () {
-  var d = new Date();
-  if (d.getHours() === 3 && d.getMinutes() < 5 && !queue.length && !timers.length && now() - startedAt > 3600000) location.reload();
-}, 60000);
-var startedAt = now();
+// Updates: Home Screen web apps on iOS keep their own stubborn copy of the page, so a
+// plain reload can show the old one. version.txt sits next to hub.html; when it no
+// longer matches VERSION, open the page under a new address (?v=...), which can't
+// come from the old copy. Waits until no changes are unsent and no timer is running.
+function checkVersion() {
+  var x = new XMLHttpRequest();
+  x.onreadystatechange = function () {
+    if (x.readyState !== 4 || x.status !== 200) return;
+    var v = x.responseText.replace(/\s+/g, '');
+    if (!v || v === VERSION || v.length > 20) return;
+    if (queue.length || timers.length || $('ov').className === 'on') return;   // try again later
+    // GitHub can serve the old page for a few minutes after an upload: at most one try per 10 min
+    if (now() - load('hub.lastUpdate', 0) < 10 * 60000) return;
+    save('hub.lastUpdate', now());
+    location.replace(location.pathname + '?v=' + encodeURIComponent(v) + '&r=' + now().toString(36) + location.hash);
+  };
+  x.open('GET', 'version.txt?t=' + now(), true);
+  x.send();
+}
+setTimeout(checkVersion, 5000);
+setInterval(checkVersion, 10 * 60000);
 if (queue.length) flush(); else pull();
 })();
 </script>
