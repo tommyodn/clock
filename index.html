@@ -36,6 +36,8 @@ body.fc #time{font-size:20vw;font-size:min(22vw,42vh)}
 #alarm{font-size:max(14px,min(3.4vw,4.5vh));opacity:.55;margin-top:.5em}
 #alarm:empty{display:none}
 body.night #date{opacity:.55}
+body.night.tonly #date,body.night.tonly #wx,body.night.tonly #fc,body.night.tonly #alarm{display:none}
+body.night.tonly #time{font-size:30vw;font-size:min(32vw,72vh)}
 #hint{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:14px;color:#888;transition:opacity .6s;pointer-events:none}
 #gear{position:fixed;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));width:48px;height:48px;border-radius:50%;border:0;background:transparent;color:#777;font-size:24px;transition:opacity .6s;cursor:pointer}
 #gear:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
@@ -94,6 +96,7 @@ small{color:#888;font-size:13px;display:block;margin-top:12px;line-height:1.5}
     <div class="loc"><input type="text" id="city" placeholder="Town or city" autocomplete="off"><button id="find">Find</button></div>
     <button class="mini" id="here">Use my location</button><button class="mini" id="nowx">No weather</button>
     <div id="wxs"></div></div>
+  <div class="row"><label for="to">Night: show time only</label><input type="checkbox" id="to"></div>
   <div class="row"><label for="f7">Show 7-day forecast</label><input type="checkbox" id="f7"></div>
   <div class="row"><label for="un">Temperature</label>
     <select id="un"><option value="c">°C</option><option value="f">°F</option></select></div>
@@ -105,7 +108,7 @@ small{color:#888;font-size:13px;display:block;margin-top:12px;line-height:1.5}
 <script>
 {
 const COLORS=['#e8eef5','#8fb8ff','#4fd1c5','#7be08f','#ffc94a','#ff9a3c'];
-const DEF={c:COLORS[0],fmt:'24',sec:false,dt:true,day:80,nt:20,ns:'22:00',ne:'06:30',al:'',boost:0,loc:null,u:'c',f7:true,wxOff:false};
+const DEF={c:COLORS[0],fmt:'24',sec:false,dt:true,day:80,nt:20,ns:'22:00',ne:'06:30',al:'',boost:0,loc:null,u:'c',f7:true,wxOff:false,to:true};
 const HOME={name:'Oudtshoorn, Western Cape, South Africa',lat:-33.6,lon:22.2};
 let S={...DEF};
 try{S={...DEF,...JSON.parse(localStorage.getItem('nsclock')||'{}')}}catch(e){}
@@ -133,6 +136,7 @@ function render(){
   }else aEl.textContent='';
   const night=isNight(d);
   document.body.classList.toggle('night',night);
+  document.body.classList.toggle('tonly',!!S.to);
   const base=night?S.nt:S.day;
   const v=Math.max(3,Math.min(100,base+BOOST[S.boost]*(night?.4:1)));
   document.documentElement.style.setProperty('--dim',v/100);
@@ -172,11 +176,11 @@ function fill(){
   for(const b of $('sw').children)b.setAttribute('aria-pressed',b.dataset.c===S.c);
   $('fmt').value=S.fmt;$('sec').checked=S.sec;$('dt').checked=S.dt;
   $('day').value=S.day;$('nt').value=S.nt;$('ns').value=S.ns;$('ne').value=S.ne;$('al').value=S.al;
-  $('un').value=S.u;$('f7').checked=S.f7;$('city').value='';wxs.textContent=S.loc?'Showing weather for '+S.loc.name:'No location set';
+  $('un').value=S.u;$('f7').checked=S.f7;$('to').checked=S.to;$('city').value='';wxs.textContent=S.loc?'Showing weather for '+S.loc.name:'No location set';
 }
 $('sw').addEventListener('click',e=>{const c=e.target.dataset.c;if(c){S.c=c;save();fill();render()}});
 const bind=(id,k,f)=>$(id).addEventListener('input',e=>{S[k]=f(e.target);save();render()});
-bind('fmt','fmt',t=>t.value);bind('sec','sec',t=>t.checked);bind('dt','dt',t=>t.checked);
+bind('fmt','fmt',t=>t.value);bind('sec','sec',t=>t.checked);bind('dt','dt',t=>t.checked);bind('to','to',t=>t.checked);
 bind('day','day',t=>+t.value);bind('nt','nt',t=>+t.value);
 bind('ns','ns',t=>t.value||DEF.ns);bind('ne','ne',t=>t.value||DEF.ne);bind('al','al',t=>t.value);
 $('gear').addEventListener('click',()=>{fill();try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}});
@@ -189,16 +193,19 @@ const ICON=c=>c===0?'☀':c<=2?'⛅':c===3?'☁':c<=48?'🌫':c<=57?'🌦':c<=67
 let W=null,wxErr='';try{W=JSON.parse(localStorage.getItem('nsclock_wx')||'null')}catch(e){}
 function showWx(){
   wxEl.textContent='';fcEl.innerHTML='';document.body.classList.remove('fc');
-  const ok=S.loc&&W&&W.key===S.loc.lat+','+S.loc.lon+S.u&&Date.now()-W.at<3*3600e3;
+  const ok=S.loc&&W&&W.key===S.loc.lat+','+S.loc.lon+S.u&&Date.now()-W.at<48*3600e3;
+  const age=W?Math.floor((Date.now()-W.at)/3600e3):0;
   if(!ok){if(S.loc&&wxErr){const e=document.createElement('span');e.className='err';e.textContent='Weather unavailable ('+wxErr+')';wxEl.append(e)}return}
   const r=n=>Math.round(n)+'°';
-  wxEl.append((W.day===0&&W.code<=1?'☾':ICON(W.code))+' '+r(W.t)+'  ');
+  const today=new Date(),tk=today.getFullYear()+'-'+pad(today.getMonth()+1)+'-'+pad(today.getDate());
+  const td=(W.days||[]).filter(x=>x.d===tk)[0];
+  const hi=td?td.hi:W.hi,lo0=td?td.lo:W.lo,rn=td?td.p:W.rain;
+  if(age<3)wxEl.append((W.day===0&&W.code<=1?'☾':ICON(W.code))+' '+r(W.t)+'  ');
   const lo=document.createElement('span');lo.className='lo';
-  lo.textContent='↑'+r(W.hi)+' ↓'+r(W.lo)+(W.rain>=20?'  ☂ '+W.rain+'%':'');
+  lo.textContent='↑'+r(hi)+' ↓'+r(lo0)+(rn>=20?'  ☂ '+Math.round(rn)+'%':'')+(age>=3?'  · updated '+age+'h ago':'');
   wxEl.append(lo);
   if(S.f7&&W.days&&W.days.length){
     const dn=d=>{const[y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(undefined,{weekday:'short'})};
-    const today=new Date(),tk=today.getFullYear()+'-'+pad(today.getMonth()+1)+'-'+pad(today.getDate());
     const days=W.days.filter(x=>x.d>=tk).slice(0,7);
     fcEl.innerHTML=days.map((x,i)=>`<div><span>${i===0&&x.d===tk?'Today':dn(x.d)}</span><span class="i">${ICON(x.c)}</span><b>${Math.round(x.hi)}°</b><span class="l">${Math.round(x.lo)}°</span><span class="r">${x.p>=20?'☂'+Math.round(x.p)+'%':''}</span></div>`).join('');
     document.body.classList.add('fc');
@@ -213,11 +220,12 @@ async function loadWx(direct){
     try{
       const j=await getJSON('weather.json?'+Date.now());
       const t=Date.parse(j.current.time+':00Z')-j.utc_offset_seconds*1000;
-      if(Date.now()-t<6*3600e3){
-        if(S.u==='f'){const f=x=>x*9/5+32;j.current.temperature_2m=f(j.current.temperature_2m);
-          j.daily.temperature_2m_max=j.daily.temperature_2m_max.map(f);j.daily.temperature_2m_min=j.daily.temperature_2m_min.map(f)}
-        return j;
-      }
+      j.__t=t;
+      if(S.u==='f'){const f=x=>x*9/5+32;j.current.temperature_2m=f(j.current.temperature_2m);
+        j.daily.temperature_2m_max=j.daily.temperature_2m_max.map(f);j.daily.temperature_2m_min=j.daily.temperature_2m_min.map(f)}
+      if(Date.now()-t<2*3600e3)return j;
+      /* site copy is old: try the live service, else use the old copy */
+      try{return await getJSON(direct)}catch(e){return j}
     }catch(e){}
   }
   return getJSON(direct);
@@ -229,7 +237,7 @@ async function getWx(){
       '&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=8&timezone=auto'+
       (S.u==='f'?'&temperature_unit=fahrenheit':'');
     const j=await loadWx(u);wxErr='';
-    W={key:S.loc.lat+','+S.loc.lon+S.u,at:Date.now(),t:j.current.temperature_2m,code:j.current.weather_code,day:j.current.is_day,
+    W={key:S.loc.lat+','+S.loc.lon+S.u,at:j.__t||Date.now(),t:j.current.temperature_2m,code:j.current.weather_code,day:j.current.is_day,
        hi:j.daily.temperature_2m_max[0],lo:j.daily.temperature_2m_min[0],rain:j.daily.precipitation_probability_max[0]||0,
        days:j.daily.time.map((d,i)=>({d,c:j.daily.weather_code[i],hi:j.daily.temperature_2m_max[i],lo:j.daily.temperature_2m_min[i],p:j.daily.precipitation_probability_max[i]||0}))};
     try{localStorage.setItem('nsclock_wx',JSON.stringify(W))}catch(e){}
