@@ -22,6 +22,11 @@
   input, textarea, select, button { font-family: inherit; }
   input, textarea { -webkit-user-select: text; user-select: text; }
   button { cursor: pointer; }
+  /* iOS Safari only sends taps on plain elements up to the page's click listener
+     when they look clickable, so every tappable thing gets cursor: pointer. */
+  [data-go], [data-btn], [data-shop], [data-quick], [data-note], [data-preset], [data-adj],
+  [data-plus], [data-stop], [data-person], [data-sw], [data-pen], [data-close],
+  .tile, .tab, .card, .chip, .item, .note, .preset, .person, .sw, #ov, #dim, #sync, #ov * { cursor: pointer; }
 
   .fx { display: -webkit-box; display: -webkit-flex; display: flex; }
   .col { -webkit-box-orient: vertical; -webkit-flex-direction: column; flex-direction: column; }
