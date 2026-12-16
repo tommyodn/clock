@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>iPad connection test</title>
+<style>
+  /* Written for iPad 2 / iOS 9 Safari: plain ES5, -webkit- flexbox, no grid. */
+  body { margin: 0; padding: 30px 40px; background: #16181d; color: #eceff4;
+         font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  h1 { font-size: 34px; margin: 0 0 6px; font-weight: 600; }
+  .sub { color: #9aa3b2; font-size: 18px; margin-bottom: 24px; }
+  #verdict { font-size: 26px; font-weight: 600; padding: 22px 26px; border-radius: 14px;
+             background: #2a2e37; margin-bottom: 26px; }
+  #verdict.good { background: #1f5134; }
+  #verdict.bad  { background: #6b2525; }
+  .row { display: -webkit-box; display: -webkit-flex; display: flex;
+         -webkit-align-items: center; align-items: center;
+         padding: 14px 4px; border-bottom: 1px solid #2c313b; font-size: 20px; }
+  .icon { width: 48px; font-size: 28px; text-align: center; }
+  .name { -webkit-flex: 1; flex: 1; -webkit-box-flex: 1; }
+  .name small { display: block; color: #8a93a3; font-size: 15px; margin-top: 3px; }
+  .ms { color: #8a93a3; font-size: 16px; width: 90px; text-align: right; }
+  .foot { margin-top: 24px; color: #6f7888; font-size: 14px; word-wrap: break-word; }
+  button { margin-top: 20px; font-size: 20px; padding: 12px 26px; border-radius: 10px;
+           border: 0; background: #3b6fd8; color: #fff; }
+</style>
+</head>
+<body>
+<h1>iPad cloud connection test</h1>
+<div class="sub">Checks whether this iPad can talk to Google's servers for syncing.</div>
+<div id="verdict">Testing&hellip;</div>
+<div id="list"></div>
+<button onclick="location.reload()">Run again</button>
+<div class="foot" id="foot"></div>
+
+<script>
+(function () {
+  var TIMEOUT = 15000;
+
+  // kind: "img" = load an image over HTTPS (tests the secure connection)
+  //       "xhr" = read data with XMLHttpRequest across sites (how the hub will sync)
+  //       "local" = runs on the iPad only
+  // expect: true = should succeed, false = should be blocked (control test)
+  var tests = [
+    { name: "Apps Script server", note: "script.google.com — where the sync backend will live",
+      kind: "img", url: "https://script.google.com/favicon.ico", expect: true, key: true },
+    { name: "Apps Script data server", note: "script.googleusercontent.com — Apps Script sends replies from here",
+      kind: "img", url: "https://script.googleusercontent.com/favicon.ico", expect: true, key: true },
+    { name: "Reading data from Google", note: "Cross-site data request, the same way sync will work",
+      kind: "xhr", url: "https://www.googleapis.com/discovery/v1/apis?name=drive&preferred=true", expect: true, key: true },
+    { name: "Google.com", note: "General Google connection",
+      kind: "img", url: "https://www.google.com/favicon.ico", expect: true },
+    { name: "Saving data on the iPad", note: "localStorage, used for offline copies",
+      kind: "local", expect: true, key: true },
+    { name: "Safety check (should be blocked)", note: "A site with a deliberately expired certificate. Blocking it proves the test is real.",
+      kind: "img", url: "https://expired.badssl.com/icons/favicon-red.ico", expect: false }
+  ];
+
+  var list = document.getElementById("list");
+  var pending = tests.length;
+
+  function addRow(t) {
+    var row = document.createElement("div");
+    row.className = "row";
+    row.innerHTML = '<div class="icon">&#9203;</div><div class="name">' + t.name +
+      '<small>' + t.note + '</small></div><div class="ms"></div>';
+    list.appendChild(row);
+    t.row = row;
+  }
+
+  function finish(t, ok, started) {
+    if (t.done) return;
+    t.done = true;
+    t.ok = ok;
+    var passed = (ok === t.expect);
+    t.passed = passed;
+    var icon = t.row.querySelector(".icon");
+    icon.innerHTML = passed ? "&#9989;" : "&#10060;";
+    t.row.querySelector(".ms").innerHTML = started ? (new Date().getTime() - started) + " ms" : "";
+    pending--;
+    if (pending === 0) summarise();
+  }
+
+  function runImg(t) {
+    var started = new Date().getTime();
+    var img = new Image();
+    var timer = setTimeout(function () { finish(t, false, started); }, TIMEOUT);
+    img.onload = function () { clearTimeout(timer); finish(t, true, started); };
+    img.onerror = function () { clearTimeout(timer); finish(t, false, started); };
+    img.src = t.url + (t.url.indexOf("?") < 0 ? "?" : "&") + "nocache=" + started;
+  }
+
+  function runXhr(t) {
+    var started = new Date().getTime();
+    var x = new XMLHttpRequest();
+    var timer = setTimeout(function () { try { x.abort(); } catch (e) {} finish(t, false, started); }, TIMEOUT);
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4) return;
+      clearTimeout(timer);
+      var ok = false;
+      if (x.status === 200) {
+        try { ok = !!JSON.parse(x.responseText).items; } catch (e) { ok = false; }
+      }
+      finish(t, ok, started);
+    };
+    try { x.open("GET", t.url, true); x.send(); }
+    catch (e) { clearTimeout(timer); finish(t, false, started); }
+  }
+
+  function runLocal(t) {
+    var ok = false;
+    try {
+      localStorage.setItem("hubTest", "42");
+      ok = localStorage.getItem("hubTest") === "42";
+      localStorage.removeItem("hubTest");
+    } catch (e) { ok = false; }   // fails in Private Browsing on iOS 9
+    finish(t, ok, null);
+  }
+
+  function summarise() {
+    var keyFail = 0, controlOk = true, i;
+    for (i = 0; i < tests.length; i++) {
+      if (tests[i].key && !tests[i].passed) keyFail++;
+      if (tests[i].expect === false && !tests[i].passed) controlOk = false;
+    }
+    var v = document.getElementById("verdict");
+    if (keyFail === 0) {
+      v.className = "good";
+      v.innerHTML = "&#9989; Cloud sync will work on this iPad.";
+    } else {
+      v.className = "bad";
+      v.innerHTML = "&#10060; " + keyFail + " important check" + (keyFail > 1 ? "s" : "") +
+        " failed. Take a screenshot (Home + Power) and send it to Claude.";
+    }
+    if (!controlOk) {
+      v.innerHTML += "<br><small style='font-size:17px;font-weight:400'>Note: the safety check wasn't blocked, which is unusual. Mention it.</small>";
+    }
+  }
+
+  document.getElementById("foot").innerHTML = "Device: " + navigator.userAgent;
+
+  for (var i = 0; i < tests.length; i++) addRow(tests[i]);
+  for (var j = 0; j < tests.length; j++) {
+    var t = tests[j];
+    if (t.kind === "img") runImg(t);
+    else if (t.kind === "xhr") runXhr(t);
+    else runLocal(t);
+  }
+})();
+</script>
+</body>
+</html>
