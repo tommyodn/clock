@@ -25,7 +25,7 @@
   /* iOS Safari only sends taps on plain elements up to the page's click listener
      when they look clickable, so every tappable thing gets cursor: pointer. */
   [data-go], [data-btn], [data-shop], [data-quick], [data-note], [data-preset], [data-adj],
-  [data-plus], [data-stop], [data-person], [data-sw], [data-pen], [data-close],
+  [data-plus], [data-stop], [data-person], [data-sw], [data-pen], [data-close], [data-station],
   .tile, .tab, .card, .chip, .item, .note, .preset, .person, .sw, #ov, #dim, #sync, #ov * { cursor: pointer; }
 
   .fx { display: -webkit-box; display: -webkit-flex; display: flex; }
@@ -116,6 +116,18 @@
             padding-top: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); font-size: 17px; }
   .preset b { display: block; font-size: 26px; }
   .preset:active { background: #e9f5f2; }
+
+  /* radio */
+  .station { background: #fff; border-radius: 20px; padding: 26px 30px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .station .sl { width: 96px; height: 96px; border-radius: 20px; text-align: center; line-height: 96px; font-size: 54px; margin-right: 24px; background: #ffe9a8; -webkit-flex-shrink: 0; flex-shrink: 0; }
+  .station .sn { font-size: 30px; font-weight: 700; }
+  .station .ss { font-size: 19px; color: #777; margin-top: 4px; }
+  .station.on { background: #e3f4ef; }
+  .play { width: 96px; height: 96px; border-radius: 48px; border: 0; background: #2f8f7f; color: #fff; font-size: 40px; line-height: 96px; text-align: center; padding: 0; }
+  .station.on .play { background: #e0583e; }
+  .eq span { display: inline-block; width: 6px; margin-right: 3px; background: #2f8f7f; height: 10px; vertical-align: bottom; -webkit-animation: eq .9s infinite alternate; animation: eq .9s infinite alternate; }
+  .eq span:nth-child(2) { -webkit-animation-delay: .3s; animation-delay: .3s; } .eq span:nth-child(3) { -webkit-animation-delay: .6s; animation-delay: .6s; }
+  @-webkit-keyframes eq { from { height: 4px; } to { height: 22px; } } @keyframes eq { from { height: 4px; } to { height: 22px; } }
   select.bigin { -webkit-appearance: none; padding-right: 10px; }
   .conv td { font-size: 19px; padding: 4px 10px 4px 0; }
 
@@ -171,6 +183,7 @@
     <div class="grow scroll"><div id="tiles" class="fx wrap"></div></div>
     <div id="side" class="scroll">
       <div class="card" data-go="shop"><h3>Shopping <span id="shopCount"></span></h3><div id="homeShop"></div></div>
+      <div class="card" id="homeRadioCard" style="display:none"><h3>Radio</h3><div id="homeRadio"></div></div>
       <div class="card" id="homeTimersCard" data-go="timers" style="display:none"><h3>Timers</h3><div id="homeTimers"></div></div>
       <div class="card" data-go="notes"><h3>Latest note</h3><div id="homeNote"></div></div>
     </div>
@@ -200,6 +213,13 @@
       <button id="newDraw" class="btn" style="margin-left:10px;background:#5a6fd6">&#9999;&#65039; Draw</button>
     </div>
     <div class="grow scroll"><div id="wall" class="fx wrap"></div></div>
+  </div>
+
+  <!-- RADIO -->
+  <div id="radio" class="view grow col">
+    <h2>Radio</h2>
+    <div class="grow scroll" id="stationList"></div>
+    <div class="muted">Use the iPad's volume buttons to change the volume. A paired Bluetooth speaker plays it too.</div>
   </div>
 
   <!-- TIMERS -->
@@ -246,6 +266,7 @@
     <div class="tab on" data-go="home"><span class="ti">&#127968;</span>Home</div>
     <div class="tab" data-go="shop"><span class="ti">&#128221;</span>Shopping<span class="badge" id="bShop" style="display:none"></span></div>
     <div class="tab" data-go="notes"><span class="ti">&#128204;</span>Notes</div>
+    <div class="tab" data-go="radio"><span class="ti">&#128251;</span>Radio<span class="badge" id="bRad" style="display:none;background:#2f8f7f">&#9654;</span></div>
     <div class="tab" data-go="timers"><span class="ti">&#9200;</span>Timers<span class="badge" id="bTim" style="display:none"></span></div>
   </div>
 </div>
@@ -258,7 +279,7 @@
 (function () {
 'use strict';
 
-var VERSION = '4';   // keep in step with version.txt
+var VERSION = '5';   // keep in step with version.txt
 
 // ---------------- helpers ----------------
 function $(id) { return document.getElementById(id); }
@@ -464,7 +485,7 @@ function renderSync() {
 var view = 'home';
 function go(v) {
   view = v;
-  ['home', 'shop', 'notes', 'timers'].forEach(function (n) { $(n).className = $(n).className.replace(/ ?\bon\b/g, '') + (n === v ? ' on' : ''); });
+  ['home', 'shop', 'notes', 'radio', 'timers'].forEach(function (n) { $(n).className = $(n).className.replace(/ ?\bon\b/g, '') + (n === v ? ' on' : ''); });
   var tabs = document.querySelectorAll('.tab');
   for (var i = 0; i < tabs.length; i++) tabs[i].className = 'tab' + (tabs[i].getAttribute('data-go') === v ? ' on' : '');
   renderAll();
@@ -484,6 +505,7 @@ function renderAll() {
   if (view === 'shop') renderShop();
   if (view === 'notes') renderNotes();
   if (view === 'timers') renderTimers();
+  renderRadio();
   var open = state.shopping.filter(function (s) { return !s.done; }).length;
   $('bShop').style.display = open ? 'block' : 'none'; $('bShop').innerHTML = open;
   $('bTim').style.display = timers.length ? 'block' : 'none'; $('bTim').innerHTML = timers.length;
@@ -816,6 +838,92 @@ function convert() {
   $('tOut').innerHTML = $('tUnit').value === 'C' ? '= ' + Math.round(t * 9 / 5 + 32) + ' &deg;F' : '= ' + Math.round((t - 32) * 5 / 9) + ' &deg;C';
 }
 
+// ---------------- radio ----------------
+// Streams play straight from the iPad. Each station lists its addresses in order of
+// preference; if one fails, the next is tried (the http copy helps if the iPad ever
+// stops trusting the secure one).
+var STATIONS = [
+  { id: 'smile', name: 'Smile 90.4FM', place: 'Cape Town', logo: '&#128522;',
+    urls: ['https://edge.iono.fm/xice/212_medium.aac', 'http://edge.iono.fm/xice/212_medium.aac'] }
+];
+var radio = { el: null, st: null, urlIx: 0, status: '', retryT: null, wanted: false };
+
+function radioEl() {
+  if (radio.el) return radio.el;
+  var a = document.createElement('audio');
+  a.preload = 'none';
+  a.addEventListener('playing', function () { radio.status = 'playing'; renderRadio(); }, false);
+  a.addEventListener('waiting', function () { if (radio.wanted) { radio.status = 'loading'; renderRadio(); } }, false);
+  ['error', 'ended'].forEach(function (ev) {
+    a.addEventListener(ev, function () { if (radio.wanted) radioRetry(ev === 'error'); }, false);
+  });
+  document.body.appendChild(a);
+  radio.el = a;
+  return a;
+}
+// watchdog: if the stream stops moving for 15 s while it should be playing, reconnect
+var radioLastT = -1, radioStuck = 0;
+setInterval(function () {
+  if (!radio.wanted || !radio.el) { radioStuck = 0; return; }
+  var t = radio.el.currentTime;
+  if (t === radioLastT) radioStuck += 5; else radioStuck = 0;
+  radioLastT = t;
+  if (radioStuck >= 15) { radioStuck = 0; radioRetry(false); }
+}, 5000);
+
+function radioPlay(st) {
+  var a = radioEl();
+  clearTimeout(radio.retryT);
+  radio.st = st; radio.wanted = true; radio.status = 'loading';
+  a.src = st.urls[radio.urlIx % st.urls.length];
+  try { a.load(); a.play(); } catch (e) {}
+  save('hub.radio', st.id);
+  renderRadio();
+}
+function radioRetry(nextUrl) {
+  clearTimeout(radio.retryT);
+  if (nextUrl) radio.urlIx++;
+  radio.status = radio.urlIx >= radio.st.urls.length * 3 ? 'failed' : 'loading';
+  renderRadio();
+  if (radio.status === 'failed') { radioStop(true); return; }
+  radio.retryT = setTimeout(function () { if (radio.wanted) radioPlay(radio.st); }, 3000);
+}
+function radioStop(keepStatus) {
+  clearTimeout(radio.retryT);
+  radio.wanted = false;
+  if (!keepStatus) { radio.status = ''; radio.urlIx = 0; }
+  if (radio.el) { try { radio.el.pause(); } catch (e) {} radio.el.removeAttribute('src'); try { radio.el.load(); } catch (e) {} }
+  renderRadio();
+}
+function radioLabel() {
+  if (radio.status === 'playing') return '<span class="eq"><span></span><span></span><span></span></span> Playing';
+  if (radio.status === 'loading') return 'Connecting&hellip;';
+  if (radio.status === 'failed') return 'Can&rsquo;t reach the station. Check the Wi-Fi and tap play again.';
+  return '';
+}
+function renderRadio() {
+  var on = radio.wanted && radio.st;
+  if (view === 'radio') {
+    $('stationList').innerHTML = STATIONS.map(function (st) {
+      var mine = radio.st && radio.st.id === st.id, playing = mine && radio.wanted;
+      return '<div class="station fx mid' + (playing ? ' on' : '') + '" data-station="' + st.id + '"><div class="sl">' + st.logo + '</div>' +
+        '<div class="grow"><div class="sn">' + esc(st.name) + '</div><div class="ss">' + (mine && radio.status ? radioLabel() : esc(st.place)) + '</div></div>' +
+        '<div class="play">' + (playing ? '&#9632;' : '&#9654;') + '</div></div>';
+    }).join('');
+  }
+  $('homeRadioCard').style.display = on ? 'block' : 'none';
+  if (on) $('homeRadio').innerHTML = '<div class="fx mid"><div class="grow" style="font-size:18px"><b>' + esc(radio.st.name) + '</b><br><span class="muted">' +
+    radioLabel() + '</span></div><button class="btn red" data-station="' + radio.st.id + '">&#9632; Stop</button></div>';
+  $('bRad').style.display = on ? 'block' : 'none';
+}
+function tapStation(id) {
+  var st = null;
+  STATIONS.forEach(function (s) { if (s.id === id) st = s; });
+  if (!st) return;
+  if (radio.wanted && radio.st && radio.st.id === id) radioStop();
+  else { radio.urlIx = 0; radioPlay(st); }
+}
+
 // ---------------- overlay + toast ----------------
 var ovHandler = null;
 function overlay(html, handler) { $('ov').innerHTML = html; $('ov').className = 'on'; ovHandler = handler; }
@@ -891,6 +999,7 @@ document.addEventListener('click', function (e) {
     if (ovHandler && target && target !== ov) ovHandler(target);
     return;
   }
+  var rs = closest(el, 'data-station'); if (rs) { tapStation(rs.getAttribute('data-station')); return; }
   var g = closest(el, 'data-go'); if (g) { go(g.getAttribute('data-go')); return; }
   var b = closest(el, 'data-btn'); if (b) { tapButton(+b.getAttribute('data-btn')); return; }
   var s = closest(el, 'data-shop');
@@ -969,7 +1078,7 @@ function checkVersion() {
     if (x.readyState !== 4 || x.status !== 200) return;
     var v = x.responseText.replace(/\s+/g, '');
     if (!v || v === VERSION || v.length > 20) return;
-    if (queue.length || timers.length || $('ov').className === 'on') return;   // try again later
+    if (queue.length || timers.length || radio.wanted || $('ov').className === 'on') return;   // try again later
     // GitHub can serve the old page for a few minutes after an upload: at most one try per 10 min
     if (now() - load('hub.lastUpdate', 0) < 10 * 60000) return;
     save('hub.lastUpdate', now());
