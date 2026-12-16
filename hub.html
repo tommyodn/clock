@@ -24,7 +24,7 @@
   button { cursor: pointer; }
   /* iOS Safari only sends taps on plain elements up to the page's click listener
      when they look clickable, so every tappable thing gets cursor: pointer. */
-  [data-go], [data-btn], [data-shop], [data-quick], [data-star], [data-qdel], [data-qnew], #quickEdit, [data-td], [data-tdi], [data-tdadd], #tdTypes .chip, #tdSub .chip, [data-note], [data-preset], [data-adj],
+  [data-go], [data-photos], [data-btn], [data-shop], [data-quick], [data-star], [data-qdel], [data-qnew], #quickEdit, [data-td], [data-tdi], [data-tdadd], #tdTypes .chip, #tdSub .chip, [data-note], [data-preset], [data-adj],
   [data-plus], [data-stop], [data-person], [data-sw], [data-pen], [data-close], [data-station], [data-m], [data-list], [data-dev], [data-spwho], #show, #show *,
   .tile, .tab, .card, .chip, .item, .note, .preset, .person, .sw, #ov, #dim, #sync, #ov * { cursor: pointer; }
 
@@ -256,6 +256,7 @@
   #phDate { left: 26px; font-size: 24px; }
   #phClock { right: 26px; text-align: right; font-size: 44px; font-weight: 300; line-height: 1; }
   #phClock small { display: block; font-size: 19px; margin-top: 4px; }
+  #oldapi { background: #ffe3e0; color: #8a1c14; padding: 10px 20px; font-size: 17px; font-weight: 600; }
   #setupmsg { background: #fff4d6; color: #6b4f00; padding: 10px 20px; font-size: 17px; display: none; }
 
   /* phones: stack the home columns */
@@ -278,6 +279,7 @@
     <div id="weather" style="display:none"></div>
     <div id="sync" title="sync"></div>
   </div>
+  <div id="oldapi" style="display:none">The Google script is out of date, so some changes won&rsquo;t save. In Apps Script: paste the new Code.gs, Save, then Deploy &rarr; Manage deployments &rarr; &#9998; &rarr; New version &rarr; Deploy.</div>
   <div id="setupmsg">Not connected to the Google Sheet yet. Open your setup link once on this device. Changes are saved on this device until then.</div>
 
   <!-- HOME -->
@@ -295,6 +297,7 @@
       <div class="card" id="homeRadioCard" style="display:none"><h3>Radio</h3><div id="homeRadio"></div></div>
       <div class="card" id="homeTimersCard" data-go="timers" style="display:none"><h3>Timers</h3><div id="homeTimers"></div></div>
       <div class="card" data-go="notes"><h3>Latest note</h3><div id="homeNote"></div></div>
+      <div id="ver" style="text-align:center;font-size:13px;color:#aaa29a;padding:4px 0 8px"></div>
     </div>
     </div>
   </div>
@@ -422,6 +425,7 @@
     <div class="tab" data-go="music"><span class="ti">&#127925;</span>Spotify</div>
     <div class="tab" data-go="radio"><span class="ti">&#128251;</span>Radio<span class="badge" id="bRad" style="display:none;background:#2f8f7f">&#9654;</span></div>
     <div class="tab" data-go="timers"><span class="ti">&#9200;</span>Timers<span class="badge" id="bTim" style="display:none"></span></div>
+    <div class="tab" data-photos="1"><span class="ti">&#128444;</span>Photos</div>
   </div>
 </div>
 <div id="ov"></div>
@@ -434,7 +438,7 @@
 (function () {
 'use strict';
 
-var VERSION = '15';   // keep in step with version.txt
+var VERSION = '17';   // keep in step with version.txt
 
 // ---------------- helpers ----------------
 function $(id) { return document.getElementById(id); }
@@ -523,7 +527,9 @@ function applyLocal(st, op) {
   }
 }
 
+var NEED_API = 15;
 function setServerState(s) {
+  $('oldapi').style.display = (s.api || 0) < NEED_API ? 'block' : 'none';
   var st = { people: s.people || [], buttons: s.buttons || [], latest: s.latest || {}, recent: s.recent || [],
              shopping: s.shopping || [], notes: s.notes || [], quick: s.quick || null, todos: s.todos || [] };
   queue.forEach(function (op) { applyLocal(st, op); });   // keep changes not yet sent
@@ -1072,6 +1078,15 @@ var ICONS = {
       '<circle cx="24" cy="36" r="8" fill="' + ICON_C.ink + '"/><circle cx="24" cy="36" r="3" fill="#6b7682"/>' +
       '<rect x="36" y="28" width="12" height="6" rx="2" fill="#ffd0a8"/>' +
       '<circle cx="39" cy="42" r="2.5" fill="' + ICON_C.ink + '"/><circle cx="46" cy="42" r="2.5" fill="' + ICON_C.ink + '"/>');
+  },
+  photos: function () {
+    return iconTile('#4fc3f7', '#2a93c4',
+      '<rect x="9" y="9" width="46" height="42" rx="5" fill="#fff"/>' +
+      '<rect x="13" y="13" width="38" height="34" rx="2" fill="#bfe8fb"/>' +
+      '<circle cx="22" cy="21" r="4.5" fill="#ffd54a"/>' +
+      '<path d="M13 41 L27 24 L36 34 L41 28 L51 39 V47 H13 Z" fill="#8d9aa6"/>' +
+      '<path d="M27 24 L23 29 L26 28 L28 30 L31 27.5 Z" fill="#fff"/>' +
+      '<path d="M13 42 C22 38 34 40 51 37 V47 H13 Z" fill="#7cb342"/>');
   },
   timers: function () {
     return iconTile('#f4f1ea', '#c9c2b4',
@@ -1727,12 +1742,28 @@ var lastTouch = now();
   document.addEventListener(ev, function () { lastTouch = now(); }, true);
 });
 
-function loadPhotoList() {
+function loadPhotoList(cb) {
   show.loading = true;
   jsonp(function (err, r) {
     show.loading = false; show.listAt = now();
-    if (!err) show.list = r.photos || [];
+    if (!err) { show.list = r.photos || []; show.err = r.error || ''; }
+    if (cb) cb(err);
   }, '&ph=list');
+}
+// the Photos button in the bottom bar: start the slideshow now
+function photosNow() {
+  if (!cfg) { toast('Not connected to the Google Sheet yet'); return; }
+  var h = new Date().getHours();
+  if (h >= 22 || h < 6) { toast('No slideshow at night'); return; }
+  if (show.on) return;
+  function go2() {
+    if (show.list && show.list.length) { lastTouch = now(); startShow(); }
+    else if (show.err) toast(esc(show.err));
+    else toast('No photos yet. Add some to the Hub Photos folder in Google Drive (new ones show within about 20 minutes).');
+  }
+  if (show.list && now() - show.listAt < 600000) { go2(); return; }
+  toast('Loading photos&hellip;');
+  loadPhotoList(function (err) { if (err && !show.list) toast('Couldn&rsquo;t load photos: ' + esc(String(err))); else go2(); });
 }
 function shuffled(n) {
   var a = [], i, j, t;
@@ -1842,6 +1873,7 @@ document.addEventListener('click', function (e) {
     if (ovHandler && target && target !== ov) ovHandler(target);
     return;
   }
+  if (closest(el, 'data-photos')) { photosNow(); return; }
   var sw = closest(el, 'data-spwho'); if (sw) { spSwitch(sw.getAttribute('data-spwho')); return; }
   var mm = closest(el, 'data-m'); if (mm) { musicTap(mm.getAttribute('data-m')); return; }
   var pl = closest(el, 'data-list'); if (pl) { playList(+pl.getAttribute('data-list')); return; }
@@ -1913,9 +1945,10 @@ $('cvIng').innerHTML = ING.map(function (i) { return '<option>' + i[0] + '</opti
 });
 
 // ---------------- start ----------------
+$('ver').innerHTML = 'Hub version ' + VERSION;
 (function () {
   var tabs = document.querySelectorAll('.tab');
-  for (var i = 0; i < tabs.length; i++) { var n = tabs[i].getAttribute('data-go'), ti = tabs[i].querySelector('.ti'); if (ti && ICONS[n]) ti.innerHTML = appIcon(n, 44); }
+  for (var i = 0; i < tabs.length; i++) { var n = tabs[i].getAttribute('data-go') || (tabs[i].getAttribute('data-photos') ? 'photos' : ''), ti = tabs[i].querySelector('.ti'); if (ti && ICONS[n]) ti.innerHTML = appIcon(n, 44); }
 })();
 renderAll();
 convert();
