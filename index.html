@@ -19,20 +19,20 @@ body{margin:0;background:#000;color:var(--c);font:16px/1.4 Outfit,system-ui,sans
 #time{font-weight:600;font-size:28vw;font-size:min(30vw,62vh);line-height:.95;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 0 .12em color-mix(in srgb,var(--c) 40%,transparent)}
 #time .ap{font-size:.18em;font-weight:500;letter-spacing:.02em;margin-left:.25em;vertical-align:.25em}
 #time .s{font-size:.3em;font-weight:500;opacity:.6;margin-left:.15em}
-#date{font-weight:500;font-size:4.5vw;font-size:max(18px,min(5vw,7vh));opacity:.7;margin-top:.4em}
-#wx{font-weight:500;font-size:4vw;font-size:max(17px,min(4.4vw,6vh));opacity:.75;margin-top:.35em;font-variant-numeric:tabular-nums}
+#date{font-weight:500;font-size:4.5vw;font-size:max(18px,min(5vw,7vh));opacity:.9;margin-top:.4em}
+#wx{font-weight:500;font-size:4vw;font-size:max(17px,min(4.4vw,6vh));opacity:.95;margin-top:.35em;font-variant-numeric:tabular-nums}
 #wx:empty{display:none}
-#wx .lo{opacity:.6}
+#wx .lo{opacity:.8}
 body.fc #time{font-size:20vw;font-size:min(22vw,42vh)}
 #fc{display:flex;justify-content:center;margin-top:.9em;font-size:2.4vw;font-size:max(13px,min(2.5vw,3.6vh));font-variant-numeric:tabular-nums;line-height:1.25}
 #fc:empty{display:none}
-#fc div{display:flex;flex-direction:column;align-items:center;min-width:2.6em;opacity:.8;margin:0 1.1vw}
+#fc div{display:flex;flex-direction:column;align-items:center;min-width:2.6em;opacity:.95;margin:0 1.1vw}
 #wx .err{font-size:.75em;opacity:.6}
 #fc div:first-child{opacity:1}
 #fc b{font-weight:600}
 #fc .i{font-size:1.35em;line-height:1.3}
-#fc .l{opacity:.55}
-#fc .r{font-size:.85em;opacity:.6;min-height:1.2em}
+#fc .l{opacity:.75}
+#fc .r{font-size:.85em;opacity:.8;min-height:1.2em}
 #alarm{font-size:max(14px,min(3.4vw,4.5vh));opacity:.55;margin-top:.5em}
 #alarm:empty{display:none}
 body.night #date{opacity:.55}
@@ -107,12 +107,13 @@ small{color:#888;font-size:13px;display:block;margin-top:12px;line-height:1.5}
 
 <script>
 {
-const COLORS=['#e8eef5','#8fb8ff','#4fd1c5','#7be08f','#ffc94a','#ff9a3c'];
-const DEF={c:COLORS[0],fmt:'24',sec:false,dt:true,day:80,nt:20,ns:'22:00',ne:'06:30',al:'',boost:0,loc:null,u:'c',f7:true,wxOff:false,to:true};
+const COLORS=['#ffffff','#8fb8ff','#4fd1c5','#7be08f','#ffc94a','#ff9a3c'];
+const DEF={c:COLORS[0],fmt:'24',sec:false,dt:true,day:100,nt:20,ns:'22:00',ne:'06:30',al:'',boost:0,loc:null,u:'c',f7:true,wxOff:false,to:true};
 const HOME={name:'Oudtshoorn, Western Cape, South Africa',lat:-33.6,lon:22.2};
 let S={...DEF};
 try{S={...DEF,...JSON.parse(localStorage.getItem('nsclock')||'{}')}}catch(e){}
 if(!COLORS.includes(S.c))S.c=DEF.c;
+if(!S.v2){S.v2=1;S.day=100;S.boost=0}
 if(!S.loc&&!S.wxOff)S.loc=HOME;
 const save=()=>{try{localStorage.setItem('nsclock',JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
