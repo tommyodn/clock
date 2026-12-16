@@ -25,7 +25,7 @@
   /* iOS Safari only sends taps on plain elements up to the page's click listener
      when they look clickable, so every tappable thing gets cursor: pointer. */
   [data-go], [data-btn], [data-shop], [data-quick], [data-note], [data-preset], [data-adj],
-  [data-plus], [data-stop], [data-person], [data-sw], [data-pen], [data-close], [data-station],
+  [data-plus], [data-stop], [data-person], [data-sw], [data-pen], [data-close], [data-station], [data-m], [data-list], [data-dev], [data-spwho],
   .tile, .tab, .card, .chip, .item, .note, .preset, .person, .sw, #ov, #dim, #sync, #ov * { cursor: pointer; }
 
   .fx { display: -webkit-box; display: -webkit-flex; display: flex; }
@@ -117,6 +117,30 @@
   .preset b { display: block; font-size: 26px; }
   .preset:active { background: #e9f5f2; }
 
+  /* music (Spotify remote) */
+  #mArt { width: 220px; height: 220px; border-radius: 14px; background: #ddd5c7; -webkit-flex-shrink: 0; flex-shrink: 0;
+          box-shadow: 0 4px 14px rgba(0,0,0,.18); text-align: center; line-height: 220px; font-size: 80px; overflow: hidden; }
+  #mArt img { width: 220px; height: 220px; display: block; }
+  #mTitle { font-size: 30px; font-weight: 700; line-height: 1.15; margin-top: 4px; }
+  #mArtist { font-size: 21px; color: #555; margin-top: 6px; }
+  .mbar { height: 8px; background: #ddd5c7; border-radius: 4px; margin-top: 18px; overflow: hidden; }
+  .mbar div { height: 8px; background: #2f8f7f; width: 0; }
+  .mtimes { font-size: 15px; color: #888; margin-top: 4px; }
+  .mctl { margin-top: 16px; }
+  .mbtn { width: 66px; height: 66px; border-radius: 33px; border: 0; background: #e8e1d4; color: #23403b; font-size: 26px; margin-right: 12px; padding: 0; }
+  .mbtn.big { width: 84px; height: 84px; border-radius: 42px; background: #1db954; color: #fff; font-size: 34px; }
+  .mbtn.sm { width: 54px; height: 54px; border-radius: 27px; font-size: 22px; font-weight: 700; }
+  .mbtn.onoff { background: #cfeee0; }
+  .plist { background: #fff; border-radius: 12px; padding: 8px; margin-bottom: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.06); font-size: 18px; }
+  .plist img, .plist .ph { width: 54px; height: 54px; border-radius: 6px; margin-right: 12px; background: #ddd5c7; -webkit-flex-shrink: 0; flex-shrink: 0; }
+  .plist:active, .dev:active { background: #e9f5f2; }
+  #mWho { margin-bottom: 14px; }
+  #mWho .person.sm { width: 82px; }
+  #mWho .person.sm.sel .av { border-color: #1db954; }
+  .dev { background: #fff; border-radius: 12px; padding: 16px 18px; margin-bottom: 10px; font-size: 21px; border: 3px solid transparent; }
+  .dev.on { border-color: #1db954; }
+  .dev .di { font-size: 30px; width: 50px; }
+
   /* radio */
   .station { background: #fff; border-radius: 20px; padding: 26px 30px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
   .station .sl { width: 96px; height: 96px; border-radius: 20px; text-align: center; line-height: 96px; font-size: 54px; margin-right: 24px; background: #ffe9a8; -webkit-flex-shrink: 0; flex-shrink: 0; }
@@ -183,6 +207,7 @@
     <div class="grow scroll"><div id="tiles" class="fx wrap"></div></div>
     <div id="side" class="scroll">
       <div class="card" data-go="shop"><h3>Shopping <span id="shopCount"></span></h3><div id="homeShop"></div></div>
+      <div class="card" id="homeMusicCard" style="display:none"><h3 data-go="music">Spotify</h3><div id="homeMusic"></div></div>
       <div class="card" id="homeRadioCard" style="display:none"><h3>Radio</h3><div id="homeRadio"></div></div>
       <div class="card" id="homeTimersCard" data-go="timers" style="display:none"><h3>Timers</h3><div id="homeTimers"></div></div>
       <div class="card" data-go="notes"><h3>Latest note</h3><div id="homeNote"></div></div>
@@ -213,6 +238,39 @@
       <button id="newDraw" class="btn" style="margin-left:10px;background:#5a6fd6">&#9999;&#65039; Draw</button>
     </div>
     <div class="grow scroll"><div id="wall" class="fx wrap"></div></div>
+  </div>
+
+  <!-- MUSIC (Spotify remote) -->
+  <div id="music" class="view grow">
+    <div class="grow scroll" style="margin-right:22px">
+      <div id="mWho" class="fx mid wrap"></div>
+      <div id="mBox" class="fx">
+        <div id="mArt">&#127925;</div>
+        <div class="grow" style="margin-left:24px">
+          <div class="fx mid"><div class="muted grow" id="mDevice" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div><button class="btn ghost" data-m="devices" style="padding:8px 14px;font-size:16px;white-space:nowrap">&#128266; Play on&hellip;</button></div>
+          <div id="mTitle"></div>
+          <div id="mArtist"></div>
+          <div class="mbar"><div id="mBar"></div></div>
+          <div class="mtimes fx"><span id="mPos" class="grow"></span><span id="mDur"></span></div>
+          <div class="mctl fx mid">
+            <button class="mbtn" data-m="prev">&#9198;</button>
+            <button class="mbtn big" data-m="toggle" id="mPlay">&#9654;</button>
+            <button class="mbtn" data-m="next">&#9197;</button>
+            <button class="mbtn" data-m="shuffle" id="mShuf" style="font-size:24px">&#128256;</button>
+          </div>
+          <div class="mctl fx mid" id="mVolRow">
+            <button class="mbtn sm" data-m="vol-">&minus;</button>
+            <div id="mVol" style="font-size:18px;width:120px;text-align:center;white-space:nowrap"></div>
+            <button class="mbtn sm" data-m="vol+">+</button>
+          </div>
+        </div>
+      </div>
+      <div id="mMsg" class="muted" style="margin-top:14px;font-size:17px"></div>
+    </div>
+    <div style="width:300px" class="scroll">
+      <h2>Your playlists</h2>
+      <div id="mLists"><div class="muted">Loading&hellip;</div></div>
+    </div>
   </div>
 
   <!-- RADIO -->
@@ -266,6 +324,7 @@
     <div class="tab on" data-go="home"><span class="ti">&#127968;</span>Home</div>
     <div class="tab" data-go="shop"><span class="ti">&#128221;</span>Shopping<span class="badge" id="bShop" style="display:none"></span></div>
     <div class="tab" data-go="notes"><span class="ti">&#128204;</span>Notes</div>
+    <div class="tab" data-go="music"><span class="ti">&#127925;</span>Spotify</div>
     <div class="tab" data-go="radio"><span class="ti">&#128251;</span>Radio<span class="badge" id="bRad" style="display:none;background:#2f8f7f">&#9654;</span></div>
     <div class="tab" data-go="timers"><span class="ti">&#9200;</span>Timers<span class="badge" id="bTim" style="display:none"></span></div>
   </div>
@@ -279,7 +338,7 @@
 (function () {
 'use strict';
 
-var VERSION = '5';   // keep in step with version.txt
+var VERSION = '7';   // keep in step with version.txt
 
 // ---------------- helpers ----------------
 function $(id) { return document.getElementById(id); }
@@ -381,7 +440,7 @@ function act(op) {
 //            then read the state, which lists the opIds the server has applied.
 
 var cbN = 0;
-function jsonp(cb) {
+function jsonp(cb, extra) {
   if (!cfg) { cb('not set up'); return; }
   var name = 'hubCb' + (++cbN) + '_' + now(), s = document.createElement('script'), done = false;
   var timer = setTimeout(function () { finish('timeout'); }, 30000);
@@ -395,7 +454,7 @@ function jsonp(cb) {
   window[name] = function (r) { if (!r || !r.ok) finish((r && r.error) || 'bad reply'); else finish(null, r); };
   s.onerror = function () { finish('no connection'); };
   s.src = cfg.api + (cfg.api.indexOf('?') < 0 ? '?' : '&') + 'key=' + encodeURIComponent(cfg.key) +
-          '&callback=' + name + '&t=' + now();
+          '&callback=' + name + '&t=' + now() + (extra || '');
   document.body.appendChild(s);
 }
 
@@ -485,7 +544,8 @@ function renderSync() {
 var view = 'home';
 function go(v) {
   view = v;
-  ['home', 'shop', 'notes', 'radio', 'timers'].forEach(function (n) { $(n).className = $(n).className.replace(/ ?\bon\b/g, '') + (n === v ? ' on' : ''); });
+  if (v === 'music') { spLastArt = null; spRefresh(); spLoadLists(false); }
+  ['home', 'shop', 'notes', 'music', 'radio', 'timers'].forEach(function (n) { $(n).className = $(n).className.replace(/ ?\bon\b/g, '') + (n === v ? ' on' : ''); });
   var tabs = document.querySelectorAll('.tab');
   for (var i = 0; i < tabs.length; i++) tabs[i].className = 'tab' + (tabs[i].getAttribute('data-go') === v ? ' on' : '');
   renderAll();
@@ -506,6 +566,7 @@ function renderAll() {
   if (view === 'notes') renderNotes();
   if (view === 'timers') renderTimers();
   renderRadio();
+  renderMusic();
   var open = state.shopping.filter(function (s) { return !s.done; }).length;
   $('bShop').style.display = open ? 'block' : 'none'; $('bShop').innerHTML = open;
   $('bTim').style.display = timers.length ? 'block' : 'none'; $('bTim').innerHTML = timers.length;
@@ -838,6 +899,183 @@ function convert() {
   $('tOut').innerHTML = $('tUnit').value === 'C' ? '= ' + Math.round(t * 9 / 5 + 32) + ' &deg;F' : '= ' + Math.round((t - 32) * 5 / 9) + ' &deg;C';
 }
 
+// ---------------- Spotify remote ----------------
+// Everything goes through the Google backend (?sp=...), which holds the Spotify login.
+var sp = { st: null, at: 0, busy: false, lists: null, listsAt: 0, msg: '', who: load('hub.spWho', ''), accounts: [] };
+
+function spReq(action, params, cb) {
+  if (!cfg) { if (cb) cb('not set up'); return; }
+  var asked = sp.who;
+  jsonp(function (err, r) {
+    if (!err && r) {
+      sp.accounts = r.accounts || [];
+      if (asked !== sp.who) return;              // switched person while waiting: ignore
+      if (r.who && r.who !== sp.who) { sp.who = r.who; save('hub.spWho', sp.who); }
+    }
+    if (cb) cb(err, r);
+  }, '&sp=' + action + (asked ? '&who=' + encodeURIComponent(asked) : '') + (params || ''));
+}
+function spApply(r) {
+  sp.st = r; sp.at = now();
+  sp.msg = r.error || '';
+  renderMusic();
+}
+function spRefresh() {
+  if (sp.busy || !cfg) return;
+  sp.busy = true;
+  spReq('state', '', function (err, r) { sp.busy = false; if (!err) spApply(r); else { sp.msg = 'Can\u2019t reach Google: ' + err; renderMusic(); } });
+}
+function spCommand(action, params) {
+  sp.busy = true; sp.msg = ''; renderMusic();
+  spReq(action, params, function (err, r) { sp.busy = false; if (err) { sp.msg = 'Can\u2019t reach Google: ' + err; renderMusic(); } else spApply(r); });
+}
+function spLoadLists(force) {
+  if (!cfg || (!force && sp.lists && now() - sp.listsAt < 600000)) return;
+  spReq('playlists', '', function (err, r) {
+    if (err) return;
+    sp.lists = r.playlists || []; sp.listsAt = now();
+    if (r.error && !sp.lists.length) sp.msg = r.error;
+    renderMusic();
+  });
+}
+function spSwitch(who) {
+  if (who === sp.who) return;
+  sp.who = who; save('hub.spWho', who);
+  sp.st = null; sp.lists = null; sp.msg = ''; sp.busy = false; spLastArt = null;
+  renderMusic();
+  spRefresh(); spLoadLists(true);
+}
+function mmss(ms) { var s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ':' + pad(s % 60); }
+function artHtml(url, size) {
+  if (!url) return '&#127925;';
+  // if the secure image fails on the old iPad, try the plain-http copy once
+  return '<img src="' + esc(url) + '" width="' + size + '" height="' + size + '" onerror="if(this.src.indexOf(\'https:\')===0){this.src=this.src.replace(\'https:\',\'http:\')}else{this.style.visibility=\'hidden\'}">';
+}
+var spLastArt = '';
+function renderMusic() {
+  var st = sp.st, playing = st && st.active && st.playing;
+  // home card: only while something is playing or paused on a device
+  if (st && st.active && st.track && st.track.name) {
+    $('homeMusicCard').style.display = 'block';
+    $('homeMusic').innerHTML = '<div class="fx mid"><div class="grow" style="font-size:17px;overflow:hidden"><b>' + esc(st.track.name) + '</b><br><span class="muted">' +
+      esc(st.track.artists) + (sp.accounts.length > 1 && sp.who ? ' &middot; ' + esc(sp.who) : '') + '</span></div><button class="mbtn" style="width:58px;height:58px;font-size:24px;margin:0;background:' + (playing ? '#e8e1d4' : '#1db954;color:#fff') +
+      '" data-m="toggle">' + (playing ? '&#10074;&#10074;' : '&#9654;') + '</button></div>';
+  } else $('homeMusicCard').style.display = 'none';
+  if (view !== 'music') return;
+
+  // who's listening: only when more than one person has connected Spotify
+  $('mWho').innerHTML = sp.accounts.length > 1 ? '<span class="muted" style="margin-right:12px">Who&rsquo;s listening?</span>' +
+    sp.accounts.map(function (n) {
+      var p = person(n) || { name: n, colour: '#888' };
+      return '<div class="person sm' + (n === sp.who ? ' sel' : '') + '" data-spwho="' + esc(n) + '"><div class="av" style="background:' + esc(p.colour) + '">' +
+        esc(n.charAt(0).toUpperCase()) + '</div>' + esc(n) + '</div>';
+    }).join('') : '';
+
+  var t = st && st.track;
+  if (!cfg) { $('mTitle').innerHTML = 'Not connected'; }
+  else if (!st) { $('mTitle').innerHTML = 'Loading&hellip;'; }
+  else if (!st.connected) {
+    $('mTitle').innerHTML = 'Spotify isn&rsquo;t connected yet';
+    $('mArtist').innerHTML = 'Follow the Spotify steps in the setup guide (run spotifyLogin in Apps Script).';
+  } else if (!st.active) {
+    $('mTitle').innerHTML = 'Nothing playing';
+    $('mArtist').innerHTML = 'Tap a playlist, or &ldquo;Play on&hellip;&rdquo; to pick a phone, PC or speaker.';
+  } else {
+    $('mTitle').innerHTML = esc(t.name || '');
+    $('mArtist').innerHTML = esc(t.artists || '') + (t.album ? ' &middot; ' + esc(t.album) : '');
+  }
+  if (!(st && st.active)) { $('mDevice').innerHTML = ''; $('mPos').innerHTML = ''; $('mDur').innerHTML = ''; $('mBar').style.width = '0'; }
+  var art = st && st.active && t ? t.image : '';
+  if (art !== spLastArt) { $('mArt').innerHTML = artHtml(art, 220); spLastArt = art; }
+  if (st && st.active) {
+    var d = st.device || {};
+    $('mDevice').innerHTML = (d.name ? 'Playing on ' + esc(d.name) : '');
+    tickMusic();
+    $('mVolRow').style.display = '';
+    $('mVol').innerHTML = d.canVolume && d.volume != null ? 'Volume ' + d.volume + '%' : '';
+    $('mShuf').className = 'mbtn' + (st.shuffle ? ' onoff' : '');
+  }
+  $('mPlay').innerHTML = playing ? '&#10074;&#10074;' : '&#9654;';
+  $('mMsg').innerHTML = (sp.busy ? 'Working&hellip; ' : '') + esc(sp.msg || '');
+
+  if (sp.lists) {
+    $('mLists').innerHTML = sp.lists.length ? sp.lists.map(function (l, i) {
+      return '<div class="plist fx mid" data-list="' + i + '">' + (l.image ? artHtml(l.image, 54) : '<div class="ph"></div>') +
+        '<div class="grow" style="overflow:hidden;white-space:nowrap;text-overflow:ellipsis">' + esc(l.name) + '</div></div>';
+    }).join('') : '<div class="muted">No playlists found.</div>';
+    var imgs = $('mLists').querySelectorAll('img');
+    for (var i = 0; i < imgs.length; i++) { imgs[i].style.width = '54px'; imgs[i].style.height = '54px'; imgs[i].style.borderRadius = '6px'; imgs[i].style.marginRight = '12px'; }
+  }
+}
+// move the progress bar every second between updates from Spotify
+function tickMusic() {
+  var st = sp.st;
+  if (!st || !st.active || view !== 'music') return;
+  var pos = st.progress + (st.playing ? now() - sp.at : 0);
+  if (st.duration) pos = Math.min(pos, st.duration);
+  $('mPos').innerHTML = mmss(pos);
+  $('mDur').innerHTML = st.duration ? mmss(st.duration) : '';
+  $('mBar').style.width = st.duration ? (100 * pos / st.duration).toFixed(1) + '%' : '0';
+}
+var DEV_ICON = { Smartphone: '&#128241;', Computer: '&#128187;', Speaker: '&#128266;', TV: '&#128250;', Tablet: '&#128241;', CastAudio: '&#128266;', AVR: '&#128266;', Automobile: '&#128663;' };
+function pickDevice(thenPlayUri) {
+  overlay('<div class="panel" style="width:600px"><h2>Play on&hellip;</h2><div id="devList" class="muted">Looking for devices&hellip;</div>' +
+    '<div class="muted" style="margin-top:10px;font-size:15px">Don&rsquo;t see yours? Open the Spotify app on it first, then tap Refresh.</div>' +
+    '<div style="text-align:right;margin-top:12px"><button class="btn ghost" id="devRefresh">Refresh</button><button class="btn ghost" data-close style="margin-left:10px">Close</button></div></div>',
+    function (el) {
+      if (el.id === 'devRefresh') { load(); return; }
+      var d = closest(el, 'data-dev');
+      if (d) {
+        var id = d.getAttribute('data-dev');
+        closeOverlay();
+        if (thenPlayUri) spCommand('play', '&device=' + encodeURIComponent(id) + '&uri=' + encodeURIComponent(thenPlayUri));
+        else spCommand('transfer', '&device=' + encodeURIComponent(id));
+      }
+    });
+  function load() {
+    $('devList').innerHTML = 'Looking for devices&hellip;';
+    spReq('devices', '', function (err, r) {
+      if (!$('devList')) return;
+      if (err) { $('devList').innerHTML = 'Can&rsquo;t reach Google: ' + esc(err); return; }
+      var ds = r.devices || [];
+      $('devList').innerHTML = ds.length ? ds.map(function (d) {
+        return '<div class="dev fx mid' + (d.active ? ' on' : '') + '" data-dev="' + esc(d.id) + '" id="dev_' + esc(d.id) + '"><div class="di">' +
+          (DEV_ICON[d.type] || '&#127925;') + '</div><div class="grow">' + esc(d.name) + '</div>' + (d.active ? '<b style="color:#1db954">Playing</b>' : '') + '</div>';
+      }).join('') : esc(r.error || 'No devices found.');
+    });
+  }
+  load();
+}
+function musicTap(action) {
+  var st = sp.st || {};
+  if (action === 'toggle') {
+    if (!st.active) { pickDevice(null); return; }
+    sp.st.playing = !st.playing; sp.st.progress += now() - sp.at; sp.at = now(); renderMusic();   // feel instant
+    spCommand(st.playing ? 'play' : 'pause', '');
+  } else if (action === 'next' || action === 'prev') spCommand(action, '');
+  else if (action === 'shuffle') spCommand('shuffle', '&v=' + (!st.shuffle));
+  else if (action === 'vol+' || action === 'vol-') {
+    var v = (st.device && st.device.volume) || 0;
+    v = Math.max(0, Math.min(100, v + (action === 'vol+' ? 10 : -10)));
+    if (st.device) st.device.volume = v;
+    renderMusic();
+    spCommand('vol', '&v=' + v);
+  } else if (action === 'devices') pickDevice(null);
+}
+function playList(i) {
+  var l = sp.lists && sp.lists[i];
+  if (!l) return;
+  if (sp.st && sp.st.active && sp.st.device && sp.st.device.id) spCommand('play', '&device=' + encodeURIComponent(sp.st.device.id) + '&uri=' + encodeURIComponent(l.uri));
+  else pickDevice(l.uri);
+}
+// how often to ask: every 5 s on the Spotify tab, every 30 s otherwise (for the home card)
+setInterval(function () {
+  if (document.hidden || document.webkitHidden || !cfg) return;
+  var age = now() - sp.at;
+  if (view === 'music' ? age > 5000 : age > 30000) spRefresh();
+}, 2500);
+setInterval(tickMusic, 1000);
+
 // ---------------- radio ----------------
 // Streams play straight from the iPad. Each station lists its addresses in order of
 // preference; if one fails, the next is tried (the http copy helps if the iPad ever
@@ -999,6 +1237,9 @@ document.addEventListener('click', function (e) {
     if (ovHandler && target && target !== ov) ovHandler(target);
     return;
   }
+  var sw = closest(el, 'data-spwho'); if (sw) { spSwitch(sw.getAttribute('data-spwho')); return; }
+  var mm = closest(el, 'data-m'); if (mm) { musicTap(mm.getAttribute('data-m')); return; }
+  var pl = closest(el, 'data-list'); if (pl) { playList(+pl.getAttribute('data-list')); return; }
   var rs = closest(el, 'data-station'); if (rs) { tapStation(rs.getAttribute('data-station')); return; }
   var g = closest(el, 'data-go'); if (g) { go(g.getAttribute('data-go')); return; }
   var b = closest(el, 'data-btn'); if (b) { tapButton(+b.getAttribute('data-btn')); return; }
