@@ -24,7 +24,7 @@
   button { cursor: pointer; }
   /* iOS Safari only sends taps on plain elements up to the page's click listener
      when they look clickable, so every tappable thing gets cursor: pointer. */
-  [data-go], [data-photos], [data-btn], [data-shop], [data-quick], [data-star], [data-qdel], [data-qnew], #quickEdit, [data-td], [data-tdi], [data-tdadd], #tdTypes .chip, #tdSub .chip, [data-note], [data-preset], [data-adj],
+  [data-go], [data-photos], [data-ev], [data-evday], [data-evmore], [data-evadd], [data-evall], [data-btn], [data-shop], [data-quick], [data-star], [data-qdel], [data-qnew], #quickEdit, [data-td], [data-tdi], [data-tdadd], #tdTypes .chip, #tdSub .chip, [data-note], [data-preset], [data-adj],
   [data-plus], [data-stop], [data-person], [data-sw], [data-pen], [data-close], [data-station], [data-m], [data-list], [data-dev], [data-spwho], #show, #show *,
   .tile, .tab, .card, .chip, .item, .note, .preset, .person, .sw, #ov, #dim, #sync, #ov * { cursor: pointer; }
 
@@ -100,6 +100,23 @@
   .wday .lo { font-size: 15px; opacity: .6; }
   .wday .rn { font-size: 12px; color: #8cc8ff; height: 15px; }
   #homeRow { min-height: 0; }
+  #week { height: 250px; margin-bottom: 12px; -webkit-flex-shrink: 0; flex-shrink: 0; }
+  .wkday { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; min-width: 0; background: #fff; border-radius: 14px; margin-right: 8px; padding: 6px 7px; overflow: hidden; box-sizing: border-box; }
+  .wkday.today { box-shadow: inset 0 0 0 3px #2f8f7f; }
+  .wkh { font-size: 14px; font-weight: 700; text-transform: uppercase; color: #555; padding: 2px 2px 6px; }
+  .wkh span { color: #999; }
+  .wkh.we { color: #3a7bd5; }
+  .wkhint { font-size: 14px; color: #999; padding: 4px 2px; line-height: 1.3; }
+  .ev { font-size: 14px; line-height: 17px; max-height: 51px; background: #f6f2ea; border-left: 5px solid #888; border-radius: 6px; padding: 4px 6px; margin-bottom: 5px; overflow: hidden;
+        display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; word-wrap: break-word; }
+  .ev.big { font-size: 19px; line-height: 1.3; max-height: none; display: block; padding: 10px 12px; margin-bottom: 8px; }
+  .evsub { font-size: 15px; color: #777; margin-top: 2px; }
+  .evdate { font-size: 15px; font-weight: 700; color: #2f8f7f; text-transform: uppercase; margin: 12px 0 6px; }
+  .evdate:first-child { margin-top: 0; }
+  .evmore { font-size: 13px; color: #2f8f7f; font-weight: 700; padding: 3px 2px; }
+  .wkside { width: 56px; -webkit-flex-shrink: 0; flex-shrink: 0; }
+  .wkbtn { height: 119px; border-radius: 14px; background: #2f8f7f; color: #fff; font-size: 36px; text-align: center; line-height: 117px; margin-bottom: 12px; }
+  .wkbtn.list { background: #fff; color: #2f8f7f; font-size: 14px; font-weight: 700; line-height: 1.25; height: 119px; padding-top: 42px; box-sizing: border-box; margin-bottom: 0; }
   .tile { width: 190px; height: 141px; margin: 6px; background: #fff; border-radius: 16px; padding: 14px 14px 10px;
           border: 3px solid transparent; box-shadow: 0 1px 3px rgba(0,0,0,.08); text-align: center; position: relative; }
   .tile:active { background: #e9f5f2; }
@@ -247,6 +264,8 @@
   #dim.black { opacity: 1; }
 
   /* photo slideshow */
+  #phHint { position: absolute; top: 20px; left: 0; right: 0; text-align: center; color: #fff; font-size: 20px; text-shadow: 0 1px 4px #000; opacity: 0; -webkit-transition: opacity 1s; transition: opacity 1s; z-index: 3; }
+  #phHint.on { opacity: .9; }
   #show { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: #000; z-index: 24; display: none; overflow: hidden; }
   #show .ph { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background-color: #000; background-repeat: no-repeat;
               background-position: center center; background-size: contain; opacity: 0;
@@ -282,6 +301,7 @@
 
   <!-- HOME -->
   <div id="home" class="view grow col on">
+    <div id="week" class="fx"></div>
     <div id="homeRow" class="fx grow">
     <div class="grow scroll">
       <div class="fx mid" style="margin-bottom:10px"><h2 class="grow" style="margin:0">Today&rsquo;s to-dos <span id="todoCount" style="color:#2f8f7f;font-size:17px;margin-left:6px"></span></h2>
@@ -429,14 +449,15 @@
 <div id="ov"></div>
 <div id="toast"><div class="grow" id="toastTx"></div><button id="toastBtn">Undo</button></div>
 <div id="alarm" class="col mid"><div style="margin:auto"><h1 id="alarmTx"></h1><button id="alarmStop">Stop</button></div></div>
-<div id="show"><div class="ph" id="ph0"></div><div class="ph" id="ph1"></div><div id="phDate"></div><div id="phClock"></div></div>
+<div id="show"><div class="ph" id="ph0"></div><div class="ph" id="ph1"></div><div id="phHint">Tap anywhere to go back</div>
+    <div id="phDate"></div><div id="phClock"></div></div>
 <div id="dim"></div>
 
 <script>
 (function () {
 'use strict';
 
-var VERSION = '19';   // keep in step with version.txt
+var VERSION = '21';   // keep in step with version.txt
 
 // ---------------- helpers ----------------
 function $(id) { return document.getElementById(id); }
@@ -472,7 +493,7 @@ var cfg = load('hub.cfg', null);
 })();
 
 // ---------------- data + sync ----------------
-var EMPTY = { people: [], buttons: [], latest: {}, recent: [], shopping: [], notes: [], quick: null, todos: [] };
+var EMPTY = { people: [], buttons: [], latest: {}, recent: [], shopping: [], notes: [], quick: null, todos: [], events: [] };
 var state = load('hub.state', null) || JSON.parse(JSON.stringify(EMPTY));
 var queue = load('hub.queue', []);
 queue.forEach(function (op) { if (!op.opId) op.opId = newId(); });   // changes saved by the first version
@@ -513,6 +534,12 @@ function applyLocal(st, op) {
     });
   } else if (op.op === 'todoDel') {
     st.todos = (st.todos || []).filter(function (t) { return t.id !== op.id; });
+  } else if (op.op === 'eventAdd') {
+    st.events = st.events || [];
+    for (i = 0; i < st.events.length; i++) if (st.events[i].id === op.id) return;
+    st.events.push({ id: op.id, title: op.title, who: op.who, date: op.date, time: op.time || '', note: op.note || '', by: op.by || '', at: op.at });
+  } else if (op.op === 'eventDel') {
+    st.events = (st.events || []).filter(function (e) { return e.id !== op.id; });
   } else if (op.op === 'quickAdd' || op.op === 'quickDel') {
     var cur = (st.quick || QUICK).filter(function (q) { return q.toLowerCase() !== String(op.item).toLowerCase(); });
     if (op.op === 'quickAdd') cur.push(op.item);
@@ -525,11 +552,11 @@ function applyLocal(st, op) {
   }
 }
 
-var NEED_API = 15;
+var NEED_API = 16;
 function setServerState(s) {
   $('ver').innerHTML = 'Hub version ' + VERSION + ((s.api || 0) < NEED_API ? ' &middot; Google script out of date' : '');
   var st = { people: s.people || [], buttons: s.buttons || [], latest: s.latest || {}, recent: s.recent || [],
-             shopping: s.shopping || [], notes: s.notes || [], quick: s.quick || null, todos: s.todos || [] };
+             shopping: s.shopping || [], notes: s.notes || [], quick: s.quick || null, todos: s.todos || [], events: s.events || [] };
   queue.forEach(function (op) { applyLocal(st, op); });   // keep changes not yet sent
   state = st;
   save('hub.state', state);
@@ -677,6 +704,7 @@ function personHtml(p, small, sel) {
 
 function renderAll() {
   renderHome();
+  renderWeek();
   renderTodoHome();
   if (view === 'todo') renderTodo();
   if (view === 'shop') renderShop();
@@ -1023,6 +1051,115 @@ function addTodo(forWho) {
   }
   sub();
   setTimeout(function () { $('tdText').focus(); }, 50);
+}
+
+// ---------------- calendar ----------------
+// Events live in the Sheet's Events tab; Home shows today + the next 6 days (lined up with the weather).
+function evSort(a, b) {
+  if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+  var ta = a.time || '', tb = b.time || '';   // all-day ('') first, then by time
+  if (ta !== tb) return ta < tb ? -1 : 1;
+  return (a.at || 0) - (b.at || 0);
+}
+function evList(day) { return (state.events || []).filter(function (e) { return e.date === day; }).sort(evSort); }
+function evById(id) { var r = null; (state.events || []).forEach(function (e) { if (e.id === id) r = e; }); return r; }
+function evColour(who) { var p = person(who); return p ? p.colour : '#23403b'; }
+function longDay(s) {
+  var d = dayOf(s), n = daysBetween(todayStr(), s);
+  var name = n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : DAYS[d.getDay()];
+  return name + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()];
+}
+function evChip(e, big) {
+  return '<div class="ev' + (big ? ' big' : '') + '"' + (big ? ' id="evx_' + esc(e.id) + '"' : ' data-ev="' + esc(e.id) + '"') +
+    ' style="border-left-color:' + esc(evColour(e.who)) + '">' + (e.time ? '<b>' + esc(e.time) + '</b> ' : '') + esc(e.title) +
+    (big && (e.note || e.who !== 'Everyone') ? '<div class="evsub">' + esc([e.who !== 'Everyone' ? e.who : '', e.note].filter(String).join(' \u00b7 ')) + '</div>' : '') +
+    '</div>';
+}
+var WK_MAX = 3;
+function renderWeek() {
+  var today = todayStr(), h = '', any = false;
+  for (var i = 0; i < 7; i++) {
+    var day = addDays(today, i), d = dayOf(day), list = evList(day), wd = d.getDay();
+    if (list.length) any = true;
+    h += '<div class="wkday' + (i === 0 ? ' today' : '') + '" data-evday="' + day + '">' +
+      '<div class="wkh' + (wd === 0 || wd === 6 ? ' we' : '') + '">' + (i === 0 ? 'Today' : DAYKEY[wd]) + ' <span>' + d.getDate() + '</span></div>' +
+      list.slice(0, WK_MAX).map(function (e) { return evChip(e); }).join('') +
+      (list.length > WK_MAX ? '<div class="evmore" data-evmore="' + day + '">+ ' + (list.length - WK_MAX) + ' more</div>' : '') +
+      '</div>';
+  }
+  if (!any) h = h.replace('<span>' + dayOf(today).getDate() + '</span></div>', '<span>' + dayOf(today).getDate() + '</span></div><div class="wkhint">Tap a day to add something</div>');
+  $('week').innerHTML = h + '<div class="wkside"><div class="wkbtn" data-evadd="1">+</div><div class="wkbtn list" data-evall="1">All<br>events</div></div>';
+}
+function eventDetail(id) {
+  var e = evById(id);
+  if (!e) return;
+  overlay('<div class="panel" style="width:560px"><h2 style="border-left:8px solid ' + esc(evColour(e.who)) + ';padding-left:12px">' + esc(e.title) + '</h2>' +
+    '<div style="font-size:19px;line-height:1.7"><b>When:</b> ' + esc(longDay(e.date)) + (e.time ? ', ' + esc(e.time) : ' (all day)') +
+    '<br><b>For:</b> ' + esc(e.who) + (e.note ? '<br><b>Note:</b> ' + esc(e.note) : '') + '</div>' +
+    '<div class="fx mid" style="margin-top:18px"><button class="btn red" id="evDel">Delete</button><div class="grow"></div>' +
+    '<button class="btn ghost" id="evEdit" style="margin-right:10px">Change</button><button class="btn" data-close>Close</button></div></div>', function (el) {
+    if (el.id === 'evEdit') { addEvent(e.date, e); return; }
+    if (el.id === 'evDel') {
+      closeOverlay();
+      act({ op: 'eventDel', id: e.id });
+      toast('Deleted &ldquo;' + esc(e.title) + '&rdquo;');
+    }
+  });
+}
+function evListPanel(title, list, addDay, oneDay) {
+  var h = '', last = '';
+  list.forEach(function (e) {
+    if (!oneDay && e.date !== last) { h += '<div class="evdate">' + esc(longDay(e.date)) + '</div>'; last = e.date; }
+    h += evChip(e, true);
+  });
+  overlay('<div class="panel" style="width:640px"><h2>' + esc(title) + '</h2>' +
+    '<div style="max-height:430px;overflow-y:auto;-webkit-overflow-scrolling:touch">' + (h || '<div class="muted" style="font-size:18px">Nothing on the calendar yet.</div>') + '</div>' +
+    '<div style="text-align:right;margin-top:14px"><button class="btn ghost" id="evAddHere">+ Add event</button>' +
+    '<button class="btn" data-close style="margin-left:10px">Close</button></div></div>', function (el) {
+    if (el.id && el.id.indexOf('evx_') === 0) { eventDetail(el.id.slice(4)); return; }
+    if (el.id === 'evAddHere') addEvent(addDay);
+  });
+}
+function dayDetail(day) { evListPanel(longDay(day), evList(day), day, true); }
+function allEvents() {
+  var today = todayStr();
+  evListPanel('Coming up', (state.events || []).filter(function (e) { return e.date >= today; }).sort(evSort).slice(0, 80), today);
+}
+function addEvent(day, old) {
+  var timed = !!(old && old.time), everyone = { name: 'Everyone', colour: '#23403b' }, who = old ? old.who : 'Everyone';
+  overlay('<div class="panel" style="width:780px"><h2>' + (old ? 'Change event' : 'Add to the calendar') + '</h2>' +
+    '<input id="evTitle" class="bigin" style="width:100%;box-sizing:border-box" maxlength="80" placeholder="What&rsquo;s happening?" autocomplete="off" value="' + esc(old ? old.title : '') + '">' +
+    '<div class="muted" style="margin:12px 0 4px">For:</div><div class="fx wrap" id="fromRow">' +
+    state.people.concat([everyone]).map(function (p) { return personHtml(p, true, p.name === who); }).join('') + '</div>' +
+    '<div class="fx mid" style="margin-top:10px"><div class="muted" style="margin-right:10px">Day:</div>' +
+    '<input type="date" id="evDate" class="bigin" style="font-size:20px;padding:8px 12px" value="' + esc(day || todayStr()) + '">' +
+    '<span class="chip' + (timed ? '' : ' on') + '" id="evAllday" style="margin-left:18px">All day</span>' +
+    '<span class="chip' + (timed ? ' on' : '') + '" id="evTimed">At a time</span>' +
+    '<input type="time" id="evTime" class="bigin" style="font-size:20px;padding:8px 12px;margin-left:6px;display:' + (timed ? 'inline-block' : 'none') + '" value="' + esc(old && old.time ? old.time : '09:00') + '"></div>' +
+    '<input id="evNote" class="bigin" style="width:100%;box-sizing:border-box;margin-top:12px;font-size:20px" maxlength="120" placeholder="Where / note (optional)" autocomplete="off" value="' + esc(old ? old.note : '') + '">' +
+    '<div style="text-align:right;margin-top:14px"><button class="btn ghost" data-close>Cancel</button>' +
+    '<button class="btn" id="evSave" style="margin-left:10px">' + (old ? 'Save' : 'Add to calendar') + '</button></div></div>', function (el) {
+    if (selectFrom(el)) return;
+    if (el.id === 'evAllday' || el.id === 'evTimed') {
+      timed = el.id === 'evTimed';
+      $('evAllday').className = 'chip' + (timed ? '' : ' on'); $('evTimed').className = 'chip' + (timed ? ' on' : '');
+      $('evTime').style.display = timed ? 'inline-block' : 'none';
+      return;
+    }
+    if (el.id === 'evSave') {
+      var title = $('evTitle').value.replace(/^\s+|\s+$/g, ''), date = $('evDate').value, time = timed ? $('evTime').value.slice(0, 5) : '';
+      if (!title) { $('evTitle').focus(); return; }
+      if (!/^\d{4}-\d\d-\d\d$/.test(date)) { toast('Pick a day first'); return; }
+      if (timed && !/^\d\d:\d\d$/.test(time)) { toast('Pick a time first'); return; }
+      if (old) act({ op: 'eventDel', id: old.id });
+      act({ op: 'eventAdd', id: newId(), title: title, who: chosenFrom() || 'Everyone', date: date, time: time,
+            note: $('evNote').value.replace(/^\s+|\s+$/g, ''), by: '' });
+      closeOverlay();
+      var n = daysBetween(todayStr(), date);
+      toast((old ? 'Saved' : 'Added') + ' for ' + esc(longDay(date)) + (n < 0 || n > 6 ? ' (see All events)' : ''));
+    }
+  });
+  if (!old) setTimeout(function () { $('evTitle').focus(); }, 50);
 }
 
 // ---------------- app icons (flat rounded tiles, drawn so they stay sharp) ----------------
@@ -1779,6 +1916,7 @@ function startShow() {
   show.on = true; show.fails = 0;
   $('ph0').className = 'ph'; $('ph1').className = 'ph';
   $('show').style.display = 'block';
+  $('phHint').className = 'on'; setTimeout(function () { $('phHint').className = ''; }, 5000);
   showClock();
   nextSlide();
 }
@@ -1817,7 +1955,9 @@ function showClock() {
   var d = new Date();
   $('phClock').innerHTML = pad(d.getHours()) + ':' + pad(d.getMinutes()) + '<small>' + $('weather').innerHTML.replace(/<small>[\s\S]*$/, '') + '</small>';
 }
-$('show').addEventListener('click', function (e) { e.stopPropagation(); lastTouch = now(); stopShow(); }, false);
+function leaveShow(e) { if (e.preventDefault) e.preventDefault(); e.stopPropagation(); lastTouch = now(); stopShow(); }
+$('show').addEventListener('touchend', leaveShow, false);   // a finger: close at once (and don't tap what's underneath)
+$('show').addEventListener('click', leaveShow, false);
 
 // Night: from 23:00 to 05:30 the screen is fully black (a tap shows the hub for 2 minutes).
 // From 22:00 and until 06:00 it is dimmed.
@@ -1872,6 +2012,11 @@ document.addEventListener('click', function (e) {
     return;
   }
   if (closest(el, 'data-photos')) { photosNow(); return; }
+  var evc = closest(el, 'data-ev'); if (evc) { eventDetail(evc.getAttribute('data-ev')); return; }
+  var evm = closest(el, 'data-evmore'); if (evm) { dayDetail(evm.getAttribute('data-evmore')); return; }
+  if (closest(el, 'data-evadd')) { addEvent(todayStr()); return; }
+  if (closest(el, 'data-evall')) { allEvents(); return; }
+  var evd = closest(el, 'data-evday'); if (evd) { addEvent(evd.getAttribute('data-evday')); return; }
   var sw = closest(el, 'data-spwho'); if (sw) { spSwitch(sw.getAttribute('data-spwho')); return; }
   var mm = closest(el, 'data-m'); if (mm) { musicTap(mm.getAttribute('data-m')); return; }
   var pl = closest(el, 'data-list'); if (pl) { playList(+pl.getAttribute('data-list')); return; }
