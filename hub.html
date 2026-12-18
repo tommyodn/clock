@@ -38,18 +38,18 @@
   #app { position: absolute; top: 0; left: 0; right: 0; bottom: 0; }
 
   /* top bar */
-  #top { height: 150px; color: #fff; position: relative; overflow: hidden;
+  #top { height: 124px; color: #fff; position: relative; overflow: hidden;
          background: #26313d; background: -webkit-linear-gradient(top, #4a5a6b, #1d252e); background: linear-gradient(to bottom, #4a5a6b, #1d252e);
          box-shadow: 0 2px 6px rgba(0,0,0,.25); }
   /* flip clock */
-  #clockW { width: 232px; padding: 14px 0 0 20px; -webkit-flex-shrink: 0; flex-shrink: 0; }
-  .fl { position: relative; width: 94px; height: 100px; margin-right: 8px; border-radius: 10px; text-align: center;
-        font-size: 74px; font-weight: 700; line-height: 100px; color: #f2f2f2; letter-spacing: -1px;
+  #clockW { width: 216px; padding: 10px 0 0 20px; -webkit-flex-shrink: 0; flex-shrink: 0; }
+  .fl { position: relative; width: 86px; height: 82px; margin-right: 8px; border-radius: 10px; text-align: center;
+        font-size: 62px; font-weight: 700; line-height: 82px; color: #f2f2f2; letter-spacing: -1px;
         background: #2b2f34; background: -webkit-linear-gradient(top, #50565e 0%, #31363c 49%, #16191c 51%, #25292e 100%);
         background: linear-gradient(to bottom, #50565e 0%, #31363c 49%, #16191c 51%, #25292e 100%);
         box-shadow: 0 3px 7px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.15); text-shadow: 0 2px 3px rgba(0,0,0,.5); }
   .fl:after { content: ''; position: absolute; left: 0; right: 0; top: 49%; height: 2px; background: rgba(0,0,0,.65); }
-  #date { font-size: 15px; font-weight: 700; color: #8fe36b; margin-top: 8px; letter-spacing: .5px; text-transform: uppercase; }
+  #date { font-size: 15px; font-weight: 700; color: #8fe36b; margin-top: 6px; letter-spacing: .5px; text-transform: uppercase; }
   #weather { font-size: 21px; text-align: right; line-height: 1.25; }
   .wxi { vertical-align: middle; display: inline-block; }
   #weather .wxi { margin: -6px 0 -4px; }
@@ -77,33 +77,34 @@
   /* home: log tiles */
   #tiles { margin: -6px; padding-bottom: 10px; -webkit-align-content: flex-start; align-content: flex-start; }
   /* weather panel on Home */
-  #fc { height: 150px; }
-  .wnow { width: 262px; padding: 14px 10px 12px 16px; border-left: 1px solid rgba(255,255,255,.1); position: relative; -webkit-flex-shrink: 0; flex-shrink: 0; }
+  #fc { height: 124px; }
+  .wnow { width: 262px; padding: 10px 10px 8px 16px; border-left: 1px solid rgba(255,255,255,.1); position: relative; -webkit-flex-shrink: 0; flex-shrink: 0; }
   .wnow .place { font-size: 22px; font-weight: 700; line-height: 1.1; text-shadow: 0 1px 3px rgba(0,0,0,.4); }
   .wnow .region { font-size: 14px; opacity: .75; }
   .wnow .wdate { font-size: 15px; font-weight: 700; color: #8fe36b; margin-top: 3px; letter-spacing: .5px; }
   .wnow .cond { font-size: 17px; margin-top: 2px; opacity: .9; }
-  .wnow .big { position: absolute; right: 14px; top: 10px; text-align: right; }
-  .wnow .temp { font-size: 52px; font-weight: 300; line-height: 1; text-shadow: 0 2px 4px rgba(0,0,0,.4); }
+  .wnow .big { position: absolute; right: 14px; top: 6px; text-align: right; }
+  .wnow .temp { font-size: 46px; font-weight: 300; line-height: 1; text-shadow: 0 2px 4px rgba(0,0,0,.4); }
   .wnow .hl { font-size: 18px; margin-top: 2px; }
   .wnow .hl span { opacity: .65; }
-  .wnow .icon { position: absolute; left: 14px; top: 64px; width: 76px; height: 76px; }
+  .wnow .icon { position: absolute; left: 16px; top: 56px; width: 60px; height: 60px; }
   .wnow .icon .wxi, .wday .ic .wxi { display: block; margin: 0 auto; }
   .wdays { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; background: rgba(0,0,0,.28); }
-  .wday { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; text-align: center; padding-top: 12px; border-left: 1px solid rgba(255,255,255,.1); }
+  .wday { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; text-align: center; padding-top: 9px; border-left: 1px solid rgba(255,255,255,.1); }
   .wday.today { background: rgba(255,255,255,.08); }
   .wday .dn { font-size: 16px; font-weight: 700; letter-spacing: .5px; }
   .wday.we .dn { color: #7cc4ff; }
   .wday .dd { font-size: 13px; opacity: .6; }
   .wday .ic { height: 42px; margin-top: 2px; }
   .wday .hi { font-size: 18px; font-weight: 700; }
-  .wday .lo { font-size: 15px; opacity: .6; }
-  .wday .rn { font-size: 12px; color: #8cc8ff; height: 15px; }
+  .wday .lo { opacity: .6; font-weight: 400; }
+  .wday .rn { font-size: 13px; font-weight: 400; color: #8cc8ff; margin-left: 4px; }
   #homeRow { min-height: 0; }
-  #week { height: 128px; margin-bottom: 12px; -webkit-flex-shrink: 0; flex-shrink: 0; }
+  #weekH { margin: 8px 0 5px; font-size: 19px; -webkit-flex-shrink: 0; flex-shrink: 0; }
+  #week { height: 64px; -webkit-flex-shrink: 0; flex-shrink: 0; }
   .wkday { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; min-width: 0; background: #fff; border-radius: 12px; margin-right: 6px; padding: 4px 5px; overflow: hidden; box-sizing: border-box; }
   .wkday.today { box-shadow: inset 0 0 0 3px #2f8f7f; }
-  .wkh { font-size: 12px; font-weight: 700; text-transform: uppercase; color: #555; padding: 1px 2px 3px; }
+  .wkh { font-size: 12px; font-weight: 700; text-transform: uppercase; color: #555; padding: 0 2px 2px; line-height: 14px; }
   .wkh span { color: #999; }
   .wkh.we { color: #3a7bd5; }
   .wkhint { font-size: 13px; color: #999; padding: 4px 2px; line-height: 1.3; }
@@ -114,9 +115,9 @@
   .evdate { font-size: 15px; font-weight: 700; color: #2f8f7f; text-transform: uppercase; margin: 12px 0 6px; }
   .evdate:first-child { margin-top: 0; }
   .evmore { font-size: 12px; color: #2f8f7f; font-weight: 700; padding: 0 2px; line-height: 14px; }
-  .wkside { width: 50px; -webkit-flex-shrink: 0; flex-shrink: 0; }
-  .wkbtn { height: 60px; border-radius: 12px; background: #2f8f7f; color: #fff; font-size: 30px; text-align: center; line-height: 58px; margin-bottom: 8px; }
-  .wkbtn.list { background: #fff; color: #2f8f7f; font-size: 12px; font-weight: 700; line-height: 1.2; height: 60px; padding-top: 15px; box-sizing: border-box; margin-bottom: 0; }
+  .wkside { width: 54px; -webkit-flex-shrink: 0; flex-shrink: 0; }
+  .wkbtn { height: 30px; border-radius: 10px; background: #2f8f7f; color: #fff; font-size: 24px; text-align: center; line-height: 29px; margin-bottom: 4px; }
+  .wkbtn.list { background: #fff; color: #2f8f7f; font-size: 13px; font-weight: 700; line-height: 30px; height: 30px; padding-top: 0; box-sizing: border-box; margin-bottom: 0; }
   .tile { width: 190px; height: 141px; margin: 6px; background: #fff; border-radius: 16px; padding: 14px 14px 10px;
           border: 3px solid transparent; box-shadow: 0 1px 3px rgba(0,0,0,.08); text-align: center; position: relative; }
   .tile:active { background: #e9f5f2; }
@@ -301,7 +302,6 @@
 
   <!-- HOME -->
   <div id="home" class="view grow col on">
-    <div id="week" class="fx"></div>
     <div id="homeRow" class="fx grow">
     <div class="grow scroll">
       <div class="fx mid" style="margin-bottom:10px"><h2 class="grow" style="margin:0">Today&rsquo;s to-dos <span id="todoCount" style="color:#2f8f7f;font-size:17px;margin-left:6px"></span></h2>
@@ -318,6 +318,8 @@
       <div id="ver" style="text-align:center;font-size:13px;color:#aaa29a;padding:4px 0 8px"></div>
     </div>
     </div>
+    <h2 id="weekH">This week</h2>
+    <div id="week" class="fx"></div>
   </div>
 
   <!-- SHOPPING -->
@@ -457,7 +459,7 @@
 (function () {
 'use strict';
 
-var VERSION = '22';   // keep in step with version.txt
+var VERSION = '26';   // keep in step with version.txt
 
 // ---------------- helpers ----------------
 function $(id) { return document.getElementById(id); }
@@ -1070,12 +1072,12 @@ function longDay(s) {
   return name + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()];
 }
 function evChip(e, big) {
-  return '<div class="ev' + (big ? ' big' : '') + '"' + (big ? ' id="evx_' + esc(e.id) + '"' : ' data-ev="' + esc(e.id) + '"') +
+  return '<div class="ev' + (big ? ' big' : '') + '"' + (big ? ' id="evx_' + esc(e.id) + '"' : '') +
     ' style="border-left-color:' + esc(evColour(e.who)) + '">' + (e.time ? '<b>' + esc(e.time) + '</b> ' : '') + esc(e.title) +
     (big && (e.note || e.who !== 'Everyone') ? '<div class="evsub">' + esc([e.who !== 'Everyone' ? e.who : '', e.note].filter(String).join(' \u00b7 ')) + '</div>' : '') +
     '</div>';
 }
-var WK_MAX = 3;
+var WK_MAX = 1;
 function renderWeek() {
   var today = todayStr(), h = '', any = false;
   for (var i = 0; i < 7; i++) {
@@ -1084,11 +1086,11 @@ function renderWeek() {
     h += '<div class="wkday' + (i === 0 ? ' today' : '') + '" data-evday="' + day + '">' +
       '<div class="wkh' + (wd === 0 || wd === 6 ? ' we' : '') + '">' + (i === 0 ? 'Today' : DAYKEY[wd]) + ' <span>' + d.getDate() + '</span></div>' +
       list.slice(0, WK_MAX).map(function (e) { return evChip(e); }).join('') +
-      (list.length > WK_MAX ? '<div class="evmore" data-evmore="' + day + '">+ ' + (list.length - WK_MAX) + ' more</div>' : '') +
+      (list.length > WK_MAX ? '<div class="evmore">+ ' + (list.length - WK_MAX) + ' more</div>' : '') +
       '</div>';
   }
-  if (!any) h = h.replace('<span>' + dayOf(today).getDate() + '</span></div>', '<span>' + dayOf(today).getDate() + '</span></div><div class="wkhint">Tap a day to add something</div>');
-  $('week').innerHTML = h + '<div class="wkside"><div class="wkbtn" data-evadd="1">+</div><div class="wkbtn list" data-evall="1">All<br>events</div></div>';
+  if (!any) h = h.replace('<span>' + dayOf(today).getDate() + '</span></div>', '<span>' + dayOf(today).getDate() + '</span></div><div class="wkhint">Tap a day to see it</div>');
+  $('week').innerHTML = h + '<div class="wkside"><div class="wkbtn" data-evadd="1">+</div><div class="wkbtn list" data-evall="1">All</div></div>';
 }
 function eventDetail(id) {
   var e = evById(id);
@@ -1826,7 +1828,7 @@ function wxWord(code, day) {
 function renderForecast(d, c) {
   var t = new Date(), today = t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate());
   var days = '', n = 0, first = -1;
-  for (var i = 0; i < d.time.length && n < 7; i++) {
+  for (var i = 0; i < d.time.length && n < 3; i++) {
     if (d.time[i] < today) continue;
     if (first < 0) first = i;
     var a = d.time[i].split('-'), day = new Date(+a[0], +a[1] - 1, +a[2]), wd = day.getDay();
@@ -1835,18 +1837,17 @@ function renderForecast(d, c) {
       '<div class="dn">' + (n === 0 ? 'TODAY' : DAYS[wd].slice(0, 3).toUpperCase()) + '</div>' +
       '<div class="dd">' + pad(day.getDate()) + '/' + pad(day.getMonth() + 1) + '</div>' +
       '<div class="ic">' + (wx(d.weather_code[i], 1, 40) || wx(2, 1, 40)) + '</div>' +
-      '<div class="hi">' + Math.round(d.temperature_2m_max[i]) + '&deg;</div>' +
-      '<div class="lo">' + Math.round(d.temperature_2m_min[i]) + '&deg;</div>' +
-      '<div class="rn">' + (rain >= 20 ? '&#128167;' + rain + '%' : '') + '</div></div>';
+      '<div class="hi"><span class="lo">' + Math.round(d.temperature_2m_min[i]) + '&deg;</span> / ' + Math.round(d.temperature_2m_max[i]) + '&deg;' +
+      (rain >= 20 ? ' <span class="rn">&#128167;' + rain + '%</span>' : '') + '</div></div>';
     n++;
   }
   if (first < 0) { $('fc').innerHTML = ''; return; }
   var code = c ? c.weather_code : d.weather_code[first], isDay = c ? c.is_day : 1;
   var now = '<div class="wnow">' +
     '<div class="place">Oudtshoorn</div><div class="region">Western Cape</div>' +
-    '<div class="icon">' + (wx(code, isDay, 72) || wx(2, isDay, 72)) + '</div>' +
+    '<div class="icon">' + (wx(code, isDay, 58) || wx(2, isDay, 58)) + '</div>' +
     '<div class="big"><div class="temp">' + (c ? Math.round(c.temperature_2m) : Math.round(d.temperature_2m_max[first])) + '&deg;</div>' +
-    '<div class="hl">' + Math.round(d.temperature_2m_max[first]) + '&deg; <span>| ' + Math.round(d.temperature_2m_min[first]) + '&deg;</span></div>' +
+    '<div class="hl"><span>' + Math.round(d.temperature_2m_min[first]) + '&deg;</span> / ' + Math.round(d.temperature_2m_max[first]) + '&deg;</div>' +
     '<div class="cond">' + wxWord(code, isDay) + '</div></div></div>';
   $('fc').innerHTML = now + '<div class="wdays fx">' + days + '</div>';
 }
@@ -2016,7 +2017,7 @@ document.addEventListener('click', function (e) {
   var evm = closest(el, 'data-evmore'); if (evm) { dayDetail(evm.getAttribute('data-evmore')); return; }
   if (closest(el, 'data-evadd')) { addEvent(todayStr()); return; }
   if (closest(el, 'data-evall')) { allEvents(); return; }
-  var evd = closest(el, 'data-evday'); if (evd) { addEvent(evd.getAttribute('data-evday')); return; }
+  var evd = closest(el, 'data-evday'); if (evd) { dayDetail(evd.getAttribute('data-evday')); return; }
   var sw = closest(el, 'data-spwho'); if (sw) { spSwitch(sw.getAttribute('data-spwho')); return; }
   var mm = closest(el, 'data-m'); if (mm) { musicTap(mm.getAttribute('data-m')); return; }
   var pl = closest(el, 'data-list'); if (pl) { playList(+pl.getAttribute('data-list')); return; }
