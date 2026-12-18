@@ -630,7 +630,7 @@
 (function () {
 'use strict';
 
-var VERSION = '34';   // keep in step with version.txt
+var VERSION = '35';   // keep in step with version.txt
 
 // ---------------- helpers ----------------
 function $(id) { return document.getElementById(id); }
@@ -1716,13 +1716,16 @@ function spReq(action, params, cb) {
     if (cb) cb(err, r);
   }, '&sp=' + action + (asked ? '&who=' + encodeURIComponent(asked) : '') + (params || ''));
 }
+var spVolTimer = null;
 function spApply(r) {
+  // while volume taps are waiting to be sent, keep showing the tapped volume
+  if (spVolTimer && r.device && sp.st && sp.st.device) r.device.volume = sp.st.device.volume;
   sp.st = r; sp.at = now();
   sp.msg = r.error || '';
   renderMusic();
 }
 function spRefresh() {
-  if (sp.busy || !cfg) return;
+  if (sp.busy || !cfg || spVolTimer) return;
   sp.busy = true;
   spReq('state', '', function (err, r) { sp.busy = false; if (!err) spApply(r); else { sp.msg = 'Can\u2019t reach Google: ' + err; renderMusic(); } });
 }
@@ -1901,10 +1904,12 @@ function musicTap(action) {
   else if (action === 'shuffle') spCommand('shuffle', '&v=' + (!st.shuffle));
   else if (action === 'vol+' || action === 'vol-') {
     var v = (st.device && st.device.volume) || 0;
-    v = Math.max(0, Math.min(100, v + (action === 'vol+' ? 10 : -10)));
+    v = Math.max(0, Math.min(100, v + (action === 'vol+' ? 1 : -1)));
     if (st.device) st.device.volume = v;
     renderMusic();
-    spCommand('vol', '&v=' + v);
+    // steps of 1: wait until the taps stop, then send the final volume once
+    clearTimeout(spVolTimer);
+    spVolTimer = setTimeout(function () { spVolTimer = null; spCommand('vol', '&v=' + v); }, 700);
   } else if (action === 'devices') pickDevice(null);
 }
 function playTrack(i) {
