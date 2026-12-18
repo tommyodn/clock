@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Home">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:400,500,600,700">
 <title>Family Hub</title>
 <!--
   Family Hub. Written for an iPad 2 on iOS 9 (Safari 9):
@@ -17,7 +18,7 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: rgba(0,0,0,0); }
   html, body { margin: 0; height: 100%; overflow: hidden; }
   body { background: #f3eee5; color: #2a2a2a;
-         font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
+         font-family: Poppins, -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
          -webkit-user-select: none; user-select: none; -webkit-text-size-adjust: 100%; }
   input, textarea, select, button { font-family: inherit; }
   input, textarea { -webkit-user-select: text; user-select: text; }
@@ -279,6 +280,70 @@
   #setupmsg { background: #fff4d6; color: #6b4f00; padding: 10px 20px; font-size: 17px; display: none; }
 
   /* phones: stack the home columns */
+
+  /* ===== dark dashboard theme (v27) =====
+     charcoal page, grey rounded panels, white text, bright accents:
+     cyan #4fc3f7 (main), green #4cd98a, pink #f06aa8, orange #f5a623 */
+  body { background: #26282c; color: #eceef0; }
+  h2 { color: #fff; font-weight: 700; }
+  #top { background: #1d1f22; box-shadow: 0 2px 8px rgba(0,0,0,.5); }
+  #date, .wnow .wdate { color: #4fc3f7; }
+  .wnow, .wday { border-left-color: rgba(255,255,255,.06); }
+  .wdays { background: transparent; }
+  .wday.today { background: #34373c; }
+  .wday .rn { color: #4fc3f7; }
+  #sync { border-color: #1d1f22; }
+  #tabs { background: #1d1f22; border-top: 0; box-shadow: 0 -2px 8px rgba(0,0,0,.4); }
+  .tab { color: #9aa0a6; }
+  .tab.on { color: #fff; }
+  .tab.on:after { background: #4fc3f7; }
+  .card, .tdcol, .tile, .timer, .preset, .plist, .dev, .station, .wkday { background: #383b40; box-shadow: none; }
+  .card h3 { color: #fff; }
+  .card h3 span, .evmore, .evdate, #quickEdit { color: #4fc3f7; }
+  .mini { border-bottom-color: #464a50; }
+  .muted, .evsub, .wkhint, .mtimes, .station .ss, .td .lt, .tile .st, .tdlater { color: #a0a5ab; }
+  .wkh { color: #c9ccd0; }
+  .wkh span { color: #8a8f96; }
+  .wkh.we, .wday.we .dn { color: #f06aa8; }
+  .wkday.today { box-shadow: inset 0 0 0 2px #4fc3f7; }
+  .ev { background: #2c2f33; color: #eceef0; }
+  .btn { background: #4fc3f7; color: #10222c; }
+  .btn.ghost { background: #4a4e54; color: #eceef0; }
+  .btn.red { background: #f0607a; color: #fff; }
+  .wkbtn { background: #4fc3f7; color: #10222c; }
+  .wkbtn.list { background: #383b40; color: #4fc3f7; }
+  .bigin { background: #2c2f33; border-color: #4a4e54; color: #fff; }
+  .chip { background: #383b40; border-color: #4a4e54; color: #eceef0; }
+  .chip:active, .tile:active, .preset:active, .plist:active, .dev:active { background: #44484e; }
+  .chip.on, .chip.new { background: #4fc3f7; border-color: #4fc3f7; color: #10222c; }
+  .chip.del { background: #4a2e33; color: #ff8a9a; border-color: #6a3a42; }
+  .item { border-bottom-color: #3e4247; }
+  .item.done, .td.done .tx { color: #6f747a; }
+  .box { border-color: #4cd98a; }
+  .td.done .box, .item.done .box { background: #4cd98a; color: #10222c; }
+  .td { border-top-color: #464a50; }
+  .td.up .tx { color: #c9ccd0; }
+  .td.late .tx, .td.late .lt, .tile.due .st { color: #ff8a9a; }
+  .td.late .box { border-color: #f0607a; }
+  .tile.due { background: #4a2e33; border-color: #f0607a; }
+  .tdplus, .mbtn { background: #4a4e54; color: #fff; }
+  .mbtn.onoff { background: #2f5a45; }
+  .star { color: #5b6066; }
+  .timer.ring { background: #5a2e35; }
+  .station.on { background: #2b4750; }
+  .play { background: #4fc3f7; color: #10222c; }
+  .station.on .play { background: #f0607a; color: #fff; }
+  .eq span { background: #4fc3f7; }
+  .station .sl { background: #4a4e54; }
+  #mArt, .plist img, .plist .ph, .mbar { background: #4a4e54; }
+  .mbar div { background: #4cd98a; }
+  #mArtist { color: #c9ccd0; }
+  .panel { background: #2e3135; color: #eceef0; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
+  #ov { background: rgba(0,0,0,.6); }
+  .person.sm.sel .av, .sw.sel { border-color: #fff; }
+  #toast { background: #4fc3f7; color: #10222c; box-shadow: 0 6px 20px rgba(0,0,0,.5); }
+  #toast button { border-color: #10222c; color: #10222c; }
+  #setupmsg { background: #4a3f1e; color: #ffe08a; }
   @media (max-width: 760px) {
     #top { height: 62px; padding: 0 14px; } #time { font-size: 32px; } #date { font-size: 14px; } #weather { font-size: 17px; }
     #home { -webkit-flex-direction: column; flex-direction: column; overflow-y: auto; -webkit-overflow-scrolling: touch; }
@@ -304,7 +369,7 @@
   <div id="home" class="view grow col on">
     <div id="homeRow" class="fx grow">
     <div class="grow scroll">
-      <div class="fx mid" style="margin-bottom:10px"><h2 class="grow" style="margin:0">Today&rsquo;s to-dos <span id="todoCount" style="color:#2f8f7f;font-size:17px;margin-left:6px"></span></h2>
+      <div class="fx mid" style="margin-bottom:10px"><h2 class="grow" style="margin:0">Today&rsquo;s to-dos <span id="todoCount" style="color:#4fc3f7;font-size:17px;margin-left:6px"></span></h2>
         <button class="btn" data-tdadd="" style="padding:9px 16px;font-size:17px">+ Add to-do</button></div>
       <div id="homeTd" class="fx wrap" style="-webkit-align-items:flex-start;align-items:flex-start"></div>
       <div id="homeTdFree" class="muted" style="margin-top:4px"></div>
@@ -315,7 +380,7 @@
       <div class="card" id="homeRadioCard" style="display:none"><h3>Radio</h3><div id="homeRadio"></div></div>
       <div class="card" id="homeTimersCard" data-go="timers" style="display:none"><h3>Timers</h3><div id="homeTimers"></div></div>
       <div class="card" data-go="notes"><h3>Latest note</h3><div id="homeNote"></div></div>
-      <div id="ver" style="text-align:center;font-size:13px;color:#aaa29a;padding:4px 0 8px"></div>
+      <div id="ver" style="text-align:center;font-size:13px;color:#7d8288;padding:4px 0 8px"></div>
     </div>
     </div>
     <h2 id="weekH">This week</h2>
@@ -459,7 +524,7 @@
 (function () {
 'use strict';
 
-var VERSION = '26';   // keep in step with version.txt
+var VERSION = '28';   // keep in step with version.txt
 
 // ---------------- helpers ----------------
 function $(id) { return document.getElementById(id); }
@@ -924,7 +989,7 @@ function tdToday(who) {
   return out;
 }
 function tdRow(x, showWho) {
-  var t = x.t, st = x.st, today = todayStr(), p = showWho ? (person(t.who) || { name: t.who, colour: '#23403b' }) : null;
+  var t = x.t, st = x.st, today = todayStr(), p = showWho ? (person(t.who) || { name: t.who, colour: '#4cd98a' }) : null;
   return '<div class="td fx mid' + (st.done ? ' done' : '') + (st.late ? ' late' : '') + '">' +
     '<div class="box" data-td="' + esc(t.id) + '">' + (st.done ? '&#10003;' : '') + '</div>' +
     '<div class="grow" data-tdi="' + esc(t.id) + '"><div class="tx">' + esc(t.text) + '</div>' +
@@ -939,7 +1004,7 @@ function renderTodoHome() {
   tdWhoOrder().forEach(function (name) {
     var list = tdToday(name);
     if (!list.length) { free.push(name); return; }
-    var p = person(name) || { name: name, colour: name === 'Everyone' ? '#23403b' : '#888' };
+    var p = person(name) || { name: name, colour: name === 'Everyone' ? '#4cd98a' : '#888' };
     h += '<div class="tdcol home"><div class="tdh fx mid"><div class="av" style="background:' + esc(p.colour) + '">' + esc(name.charAt(0).toUpperCase()) + '</div>' +
       '<div class="grow">' + esc(name) + '</div><div class="tdplus" data-tdadd="' + esc(name) + '">+</div></div>' +
       list.map(function (x) { return tdRow(x, false); }).join('') + '</div>';
@@ -950,7 +1015,7 @@ function renderTodoHome() {
 function renderTodo() {
   var today = todayStr();
   $('tdCols').innerHTML = tdWhoOrder().map(function (name) {
-    var p = person(name) || { name: name, colour: name === 'Everyone' ? '#23403b' : '#888' };
+    var p = person(name) || { name: name, colour: name === 'Everyone' ? '#4cd98a' : '#888' };
     var now = tdToday(name);
     var later = todoList().filter(function (t) { return t.who === name && !tdStatus(t, today).show && (isRepeating(t) || (t.type === 'date' && t.date > today)); })
       .map(function (t) { return { t: t, next: tdNext(t, today) }; })
@@ -982,7 +1047,7 @@ function todoDetail(id) {
   var t = todoById(id);
   if (!t) return;
   var today = todayStr(), st = tdStatus(t, today), next = tdNext(t, today);
-  var p = person(t.who) || { name: t.who, colour: '#23403b' };
+  var p = person(t.who) || { name: t.who, colour: '#4cd98a' };
   overlay('<div class="panel" style="width:560px"><h2>' + esc(t.text) + '</h2>' +
     '<div style="font-size:19px;line-height:1.7"><b>For:</b> ' + esc(p.name) + '<br><b>When:</b> ' + esc(tdSchedule(t)) +
     (st.show ? '<br><b>Today:</b> ' + (st.done ? 'done &#10003;' : st.late ? 'not done yet (' + lateLabel(st.due, today) + ')' : 'to do') : '') +
@@ -1000,7 +1065,7 @@ function todoDetail(id) {
 }
 function addTodo(forWho) {
   var today = todayStr(), type = 'today', days = [DAYKEY[new Date().getDay()]];
-  var everyone = { name: 'Everyone', colour: '#23403b' };
+  var everyone = { name: 'Everyone', colour: '#4cd98a' };
   overlay('<div class="panel" style="width:820px"><h2>Add a to-do</h2>' +
     '<input id="tdText" class="bigin" style="width:100%;box-sizing:border-box" maxlength="120" placeholder="What needs doing?" autocomplete="off">' +
     '<div class="muted" style="margin:12px 0 4px">For:</div><div class="fx wrap" id="fromRow">' +
@@ -1065,7 +1130,7 @@ function evSort(a, b) {
 }
 function evList(day) { return (state.events || []).filter(function (e) { return e.date === day; }).sort(evSort); }
 function evById(id) { var r = null; (state.events || []).forEach(function (e) { if (e.id === id) r = e; }); return r; }
-function evColour(who) { var p = person(who); return p ? p.colour : '#23403b'; }
+function evColour(who) { var p = person(who); return p ? p.colour : '#4cd98a'; }
 function longDay(s) {
   var d = dayOf(s), n = daysBetween(todayStr(), s);
   var name = n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : DAYS[d.getDay()];
@@ -1128,7 +1193,7 @@ function allEvents() {
   evListPanel('Coming up', (state.events || []).filter(function (e) { return e.date >= today; }).sort(evSort).slice(0, 80), today);
 }
 function addEvent(day, old) {
-  var timed = !!(old && old.time), everyone = { name: 'Everyone', colour: '#23403b' }, who = old ? old.who : 'Everyone';
+  var timed = !!(old && old.time), everyone = { name: 'Everyone', colour: '#4cd98a' }, who = old ? old.who : 'Everyone';
   overlay('<div class="panel" style="width:780px"><h2>' + (old ? 'Change event' : 'Add to the calendar') + '</h2>' +
     '<input id="evTitle" class="bigin" style="width:100%;box-sizing:border-box" maxlength="80" placeholder="What&rsquo;s happening?" autocomplete="off" value="' + esc(old ? old.title : '') + '">' +
     '<div class="muted" style="margin:12px 0 4px">For:</div><div class="fx wrap" id="fromRow">' +
