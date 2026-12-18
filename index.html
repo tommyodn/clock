@@ -190,7 +190,7 @@ $('fs').addEventListener('click',()=>{dlg.close();fullscreen()});
 
 /* weather (Open-Meteo, no key needed) */
 const wxEl=$('wx'),wxs=$('wxs'),fcEl=$('fc');
-const ICON=c=>c===0?'☀':c<=2?'⛅':c===3?'☁':c<=48?'🌫':c<=57?'🌦':c<=67?'🌧':c<=77?'❄':c<=82?'🌧':c<=86?'❄':'⛈';
+const ICON=c=>c===0?'☀':c<=2?'⛅':c===3?'☁':c<=48?'🌁':c<=67?'☔':c<=77?'❄':c<=82?'☔':c<=86?'❄':'⛈';
 let W=null,wxErr='';try{W=JSON.parse(localStorage.getItem('nsclock_wx')||'null')}catch(e){}
 function showWx(){
   wxEl.textContent='';fcEl.innerHTML='';document.body.classList.remove('fc');
