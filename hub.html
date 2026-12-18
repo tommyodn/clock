@@ -25,7 +25,7 @@
   button { cursor: pointer; }
   /* iOS Safari only sends taps on plain elements up to the page's click listener
      when they look clickable, so every tappable thing gets cursor: pointer. */
-  [data-go], [data-photos], [data-ev], [data-evday], [data-evmore], [data-evadd], [data-evall], [data-btn], [data-shop], [data-quick], [data-star], [data-qdel], [data-qnew], #quickEdit, [data-td], [data-tdi], [data-tdadd], #tdTypes .chip, #tdSub .chip, [data-note], [data-preset], [data-adj],
+  [data-go], [data-photos], [data-ev], [data-evday], [data-evmore], [data-evadd], [data-evall], [data-btn], [data-shop], [data-quick], [data-star], [data-qdel], [data-qnew], #quickEdit, [data-td], [data-tdi], [data-tdadd], #tdTypes .chip, #tdSub .chip, .evdc, [data-note], [data-preset], [data-adj],
   [data-plus], [data-stop], [data-person], [data-sw], [data-pen], [data-close], [data-station], [data-m], [data-list], [data-dev], [data-spwho], #show, #show *,
   .tile, .tab, .card, .chip, .item, .note, .preset, .person, .sw, #ov, #dim, #sync, #ov * { cursor: pointer; }
 
@@ -152,6 +152,7 @@
          text-align: center; line-height: 28px; font-size: 22px; color: #fff; -webkit-flex-shrink: 0; flex-shrink: 0; }
   .item.done { color: #aaa; text-decoration: line-through; }
   /* to-dos */
+  .chip.evdc { font-size: 16px; padding: 8px 12px; margin-right: 6px; }
   .chip.on { background: #2f8f7f; color: #fff; border-color: #2f8f7f; }
   .tdcol { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; min-width: 0; background: #fff; border-radius: 16px; padding: 12px 12px 8px;
            margin-right: 10px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
@@ -214,6 +215,8 @@
   .mctl { margin-top: 16px; }
   .mbtn { width: 66px; height: 66px; border-radius: 33px; border: 0; background: #e8e1d4; color: #23403b; font-size: 26px; margin-right: 12px; padding: 0; }
   .mbtn.big { width: 84px; height: 84px; border-radius: 42px; background: #1db954; color: #fff; font-size: 34px; }
+  .mbtn svg { margin-left: auto; margin-right: auto; }
+  .play svg { margin: 28px auto 0 !important; }
   .mbtn.sm { width: 54px; height: 54px; border-radius: 27px; font-size: 22px; font-weight: 700; }
   .mbtn.onoff { background: #cfeee0; }
   .plist { background: #fff; border-radius: 12px; padding: 8px; margin-bottom: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.06); font-size: 18px; }
@@ -327,7 +330,7 @@
   .td.late .box { border-color: #f0607a; }
   .tile.due { background: #4a2e33; border-color: #f0607a; }
   .tdplus, .mbtn { background: #4a4e54; color: #fff; }
-  .mbtn.onoff { background: #2f5a45; }
+  .mbtn.onoff { background: #2f5a45; color: #4cd98a; }
   .star { color: #5b6066; }
   .timer.ring { background: #5a2e35; }
   .station.on { background: #2b4750; }
@@ -369,8 +372,7 @@
   <div id="home" class="view grow col on">
     <div id="homeRow" class="fx grow">
     <div class="grow scroll">
-      <div class="fx mid" style="margin-bottom:10px"><h2 class="grow" style="margin:0">Today&rsquo;s to-dos <span id="todoCount" style="color:#4fc3f7;font-size:17px;margin-left:6px"></span></h2>
-        <button class="btn" data-tdadd="" style="padding:9px 16px;font-size:17px">+ Add to-do</button></div>
+      <div class="fx mid" style="margin-bottom:10px"><h2 class="grow" style="margin:0">Today&rsquo;s to-dos <span id="todoCount" style="color:#4fc3f7;font-size:17px;margin-left:6px"></span></h2></div>
       <div id="homeTd" class="fx wrap" style="-webkit-align-items:flex-start;align-items:flex-start"></div>
       <div id="homeTdFree" class="muted" style="margin-top:4px"></div>
     </div>
@@ -379,7 +381,7 @@
       <div class="card" id="homeMusicCard" style="display:none"><h3 data-go="music">Spotify</h3><div id="homeMusic"></div></div>
       <div class="card" id="homeRadioCard" style="display:none"><h3>Radio</h3><div id="homeRadio"></div></div>
       <div class="card" id="homeTimersCard" data-go="timers" style="display:none"><h3>Timers</h3><div id="homeTimers"></div></div>
-      <div class="card" data-go="notes"><h3>Latest note</h3><div id="homeNote"></div></div>
+      <div class="card" id="homeNoteCard" data-go="notes" style="display:none"><div id="homeNote"></div></div>
       <div id="ver" style="text-align:center;font-size:13px;color:#7d8288;padding:4px 0 8px"></div>
     </div>
     </div>
@@ -435,15 +437,15 @@
           <div class="mbar"><div id="mBar"></div></div>
           <div class="mtimes fx"><span id="mPos" class="grow"></span><span id="mDur"></span></div>
           <div class="mctl fx mid">
-            <button class="mbtn" data-m="prev">&#9198;</button>
-            <button class="mbtn big" data-m="toggle" id="mPlay">&#9654;</button>
-            <button class="mbtn" data-m="next">&#9197;</button>
-            <button class="mbtn" data-m="shuffle" id="mShuf" style="font-size:24px">&#128256;</button>
+            <button class="mbtn" data-m="prev" data-ic="prev,26"></button>
+            <button class="mbtn big" data-m="toggle" id="mPlay" data-ic="play,36"></button>
+            <button class="mbtn" data-m="next" data-ic="next,26"></button>
+            <button class="mbtn" data-m="shuffle" id="mShuf" data-ic="shuffle,26"></button>
           </div>
           <div class="mctl fx mid" id="mVolRow">
-            <button class="mbtn sm" data-m="vol-">&minus;</button>
+            <button class="mbtn sm" data-m="vol-" data-ic="minus,22"></button>
             <div id="mVol" style="font-size:18px;width:120px;text-align:center;white-space:nowrap"></div>
-            <button class="mbtn sm" data-m="vol+">+</button>
+            <button class="mbtn sm" data-m="vol+" data-ic="plus,22"></button>
           </div>
         </div>
       </div>
@@ -508,7 +510,7 @@
     <div class="tab" data-go="todo"><span class="ti">&#9989;</span>To-do<span class="badge" id="bTodo" style="display:none"></span></div>
     <div class="tab" data-go="notes"><span class="ti">&#128204;</span>Notes</div>
     <div class="tab" data-go="music"><span class="ti">&#127925;</span>Spotify</div>
-    <div class="tab" data-go="radio"><span class="ti">&#128251;</span>Radio<span class="badge" id="bRad" style="display:none;background:#2f8f7f">&#9654;</span></div>
+    <div class="tab" data-go="radio"><span class="ti">&#128251;</span>Radio<span class="badge" id="bRad" style="display:none;background:#4fc3f7;color:#10222c">&#9835;</span></div>
     <div class="tab" data-go="timers"><span class="ti">&#9200;</span>Timers<span class="badge" id="bTim" style="display:none"></span></div>
     <div class="tab" data-photos="1"><span class="ti">&#128444;</span>Photos</div>
   </div>
@@ -524,7 +526,7 @@
 (function () {
 'use strict';
 
-var VERSION = '28';   // keep in step with version.txt
+var VERSION = '32';   // keep in step with version.txt
 
 // ---------------- helpers ----------------
 function $(id) { return document.getElementById(id); }
@@ -806,16 +808,12 @@ function renderHome() {
     return '<div class="mini"><b>' + esc(t.name) + '</b> &nbsp;' + fmtLeft(t.end - now()) + '</div>';
   }).join('');
 
-  var n = newestNote();
-  if (!n) $('homeNote').innerHTML = '<div class="muted">No notes yet.</div>';
-  else if (n.kind === 'draw') {
-    $('homeNote').innerHTML = '<canvas id="homeCv" width="296" height="166"></canvas><div class="muted">' + esc(n.by ? 'From ' + n.by + ', ' : '') + ago(n.at) + '</div>';
-    drawStrokes($('homeCv'), n.strokes);
-  } else {
-    $('homeNote').innerHTML = '<div style="font-size:19px;white-space:pre-wrap;word-wrap:break-word;max-height:150px;overflow:hidden;background:' +
-      esc(n.colour || '#fff3a8') + ';padding:10px;border-radius:6px">' + esc(n.text) + '</div><div class="muted" style="margin-top:4px">' +
-      esc(n.by ? 'From ' + n.by + ', ' : '') + ago(n.at) + '</div>';
-  }
+  // only show the notes card when there is a note; just say so, tap to read
+  var n = newestNote(), cnt = state.notes.length;
+  $('homeNoteCard').style.display = n ? 'block' : 'none';
+  if (n) $('homeNote').innerHTML = '<div style="font-size:18px"><span style="font-size:24px;vertical-align:middle">&#128221;</span> ' +
+    (cnt === 1 ? 'There is a note' : 'There are ' + cnt + ' notes') + ' on the wall</div>' +
+    '<div class="muted" style="margin-top:2px">Newest' + esc(n.by ? ' from ' + n.by : '') + ', ' + ago(n.at) + ' &middot; tap to read</div>';
 }
 
 function newestNote() {
@@ -1198,15 +1196,18 @@ function addEvent(day, old) {
     '<input id="evTitle" class="bigin" style="width:100%;box-sizing:border-box" maxlength="80" placeholder="What&rsquo;s happening?" autocomplete="off" value="' + esc(old ? old.title : '') + '">' +
     '<div class="muted" style="margin:12px 0 4px">For:</div><div class="fx wrap" id="fromRow">' +
     state.people.concat([everyone]).map(function (p) { return personHtml(p, true, p.name === who); }).join('') + '</div>' +
-    '<div class="fx mid" style="margin-top:10px"><div class="muted" style="margin-right:10px">Day:</div>' +
+    '<div class="muted" style="margin:10px 0 4px">Day:</div><div id="evDays">' + evDayChips() + '</div>' +
+    '<div class="fx mid" style="margin-top:2px"><div class="muted" style="margin-right:10px">Other day:</div>' +
     '<input type="date" id="evDate" class="bigin" style="font-size:20px;padding:8px 12px" value="' + esc(day || todayStr()) + '">' +
-    '<span class="chip' + (timed ? '' : ' on') + '" id="evAllday" style="margin-left:18px">All day</span>' +
+    '<b id="evWd" style="font-size:19px;margin-left:10px;min-width:110px"></b>' +
+    '<span class="chip' + (timed ? '' : ' on') + '" id="evAllday" style="margin-left:8px">All day</span>' +
     '<span class="chip' + (timed ? ' on' : '') + '" id="evTimed">At a time</span>' +
     '<input type="time" id="evTime" class="bigin" style="font-size:20px;padding:8px 12px;margin-left:6px;display:' + (timed ? 'inline-block' : 'none') + '" value="' + esc(old && old.time ? old.time : '09:00') + '"></div>' +
     '<input id="evNote" class="bigin" style="width:100%;box-sizing:border-box;margin-top:12px;font-size:20px" maxlength="120" placeholder="Where / note (optional)" autocomplete="off" value="' + esc(old ? old.note : '') + '">' +
     '<div style="text-align:right;margin-top:14px"><button class="btn ghost" data-close>Cancel</button>' +
     '<button class="btn" id="evSave" style="margin-left:10px">' + (old ? 'Save' : 'Add to calendar') + '</button></div></div>', function (el) {
     if (selectFrom(el)) return;
+    if (el.id && el.id.indexOf('evd_') === 0) { $('evDate').value = el.id.slice(4); evDaySync(); return; }
     if (el.id === 'evAllday' || el.id === 'evTimed') {
       timed = el.id === 'evTimed';
       $('evAllday').className = 'chip' + (timed ? '' : ' on'); $('evTimed').className = 'chip' + (timed ? ' on' : '');
@@ -1226,8 +1227,46 @@ function addEvent(day, old) {
       toast((old ? 'Saved' : 'Added') + ' for ' + esc(longDay(date)) + (n < 0 || n > 6 ? ' (see All events)' : ''));
     }
   });
+  $('evDate').onchange = evDaySync; $('evDate').oninput = evDaySync; $('evDate').onblur = evDaySync;
+  evDaySync();
   if (!old) setTimeout(function () { $('evTitle').focus(); }, 50);
 }
+// weekday buttons for the next 7 days (the iPad's date wheel can't show weekdays)
+function evDayChips() {
+  var t = todayStr(), h = '';
+  for (var i = 0; i < 7; i++) {
+    var d = addDays(t, i), dt = dayOf(d);
+    h += '<span class="chip evdc" id="evd_' + d + '">' + (i === 0 ? 'Today' : DAYS[dt.getDay()].slice(0, 3) + ' ' + dt.getDate()) + '</span>';
+  }
+  return h;
+}
+function evDaySync() {
+  var v = $('evDate') && $('evDate').value, ok = /^\d{4}-\d\d-\d\d$/.test(v || '');
+  $('evWd').innerHTML = ok ? DAYS[dayOf(v).getDay()] : '';
+  var cs = $('evDays').getElementsByTagName('span');
+  for (var i = 0; i < cs.length; i++) cs[i].className = 'chip evdc' + (cs[i].id === 'evd_' + v ? ' on' : '');
+}
+
+// ---------------- button icons (drawn: the iPad turns symbols like play/next into blue emoji boxes) ----------------
+var ICO = {
+  play: '<path d="M8 4.5v15l12-7.5z"/>',
+  pause: '<rect x="6" y="5" width="4.2" height="14" rx="1"/><rect x="13.8" y="5" width="4.2" height="14" rx="1"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="1.5"/>',
+  prev: '<rect x="5" y="6" width="2.6" height="12" rx="1"/><path d="M19 6v12l-9.5-6z"/>',
+  next: '<rect x="16.4" y="6" width="2.6" height="12" rx="1"/><path d="M5 6v12l9.5-6z"/>',
+  shuffle: '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M3.5 7h3c2.5 0 3.5 1.5 5 5s2.5 5 5 5h3.5"/><path d="M3.5 17h3c1.6 0 2.6-.6 3.5-2"/><path d="M14 9c.9-1.4 1.9-2 3.5-2h3.5"/>' +
+    '<path d="M18 4l3 3-3 3"/><path d="M18 14l3 3-3 3"/></g>',
+  minus: '<rect x="5" y="10.8" width="14" height="2.6" rx="1.3"/>',
+  plus: '<rect x="5" y="10.8" width="14" height="2.6" rx="1.3"/><rect x="10.7" y="5" width="2.6" height="14" rx="1.3"/>'
+};
+function ico(n, size) {
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="currentColor" style="display:block;margin:0 auto">' + ICO[n] + '</svg>';
+}
+(function () {
+  var bs = document.querySelectorAll('[data-ic]');
+  for (var i = 0; i < bs.length; i++) { var a = bs[i].getAttribute('data-ic').split(','); bs[i].innerHTML = ico(a[0], +a[1]); }
+})();
 
 // ---------------- app icons (flat rounded tiles, drawn so they stay sharp) ----------------
 var ICON_C = { cream: '#fff7e6', ink: '#3b4550', red: '#ef5350' };
@@ -1596,7 +1635,7 @@ function renderMusic() {
     $('homeMusicCard').style.display = 'block';
     $('homeMusic').innerHTML = '<div class="fx mid"><div class="grow" style="font-size:17px;overflow:hidden"><b>' + esc(st.track.name) + '</b><br><span class="muted">' +
       esc(st.track.artists) + (sp.accounts.length > 1 && sp.who ? ' &middot; ' + esc(sp.who) : '') + '</span></div><button class="mbtn" style="width:58px;height:58px;font-size:24px;margin:0;background:' + (playing ? '#e8e1d4' : '#1db954;color:#fff') +
-      '" data-m="toggle">' + (playing ? '&#10074;&#10074;' : '&#9654;') + '</button></div>';
+      '" data-m="toggle">' + ico(playing ? 'pause' : 'play', 24) + '</button></div>';
   } else $('homeMusicCard').style.display = 'none';
   if (view !== 'music') return;
 
@@ -1632,7 +1671,7 @@ function renderMusic() {
     $('mVol').innerHTML = d.canVolume && d.volume != null ? 'Volume ' + d.volume + '%' : '';
     $('mShuf').className = 'mbtn' + (st.shuffle ? ' onoff' : '');
   }
-  $('mPlay').innerHTML = playing ? '&#10074;&#10074;' : '&#9654;';
+  $('mPlay').innerHTML = ico(playing ? 'pause' : 'play', 36);
   $('mMsg').innerHTML = (sp.busy ? 'Working&hellip; ' : '') + esc(sp.msg || '');
 
   if (sp.lists) {
@@ -1783,7 +1822,7 @@ function renderRadio() {
       var mine = radio.st && radio.st.id === st.id, playing = mine && radio.wanted;
       return '<div class="station fx mid' + (playing ? ' on' : '') + '" data-station="' + st.id + '"><div class="sl">' + st.logo + '</div>' +
         '<div class="grow"><div class="sn">' + esc(st.name) + '</div><div class="ss">' + (mine && radio.status ? radioLabel() : esc(st.place)) + '</div></div>' +
-        '<div class="play">' + (playing ? '&#9632;' : '&#9654;') + '</div></div>';
+        '<div class="play">' + ico(playing ? 'stop' : 'play', 40) + '</div></div>';
     }).join('');
   }
   $('homeRadioCard').style.display = on ? 'block' : 'none';
