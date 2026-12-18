@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Hub">
+<meta name="theme-color" content="#1d1f22">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:400,500,600">
+<title>Family Hub</title>
+<!--
+  Family Hub, phone page: add calendar items, to-dos and shopping from a phone.
+  Same Google Sheet and Apps Script as hub.html. Setup: open this page once with the
+  same #api=...&key=... ending as the hub's setup link, then Add to Home Screen.
+-->
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body { background: #26282c; color: #eceef0; font: 16px/1.4 Poppins, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+
+  #app { min-height: 100%; padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 96px); max-width: 560px; margin: 0 auto; }
+  header { display: flex; align-items: center; margin-bottom: 16px; }
+  h1 { font-size: 24px; font-weight: 600; margin: 0; flex: 1; }
+  #me { background: #383b40; border: 0; border-radius: 10px; padding: 8px 12px; font-size: 14px; color: #a0a5ab; display: flex; align-items: center; }
+  #me .dot { width: 10px; height: 10px; border-radius: 5px; margin-right: 8px; }
+
+  .label { font-size: 14px; color: #a0a5ab; margin: 16px 0 8px; }
+  .input { width: 100%; background: #2c2f33; border: 1px solid #4a4e54; border-radius: 10px; padding: 12px 16px; font-size: 17px; outline: none; }
+  .input:focus { border-color: #4fc3f7; }
+  .input::placeholder { color: #7d8288; }
+  input[type=date].input, input[type=time].input { width: auto; min-width: 150px; color-scheme: dark; }
+
+  .chips { display: flex; flex-wrap: wrap; margin: 0 -8px -8px 0; }
+  .chip { background: #383b40; border: 1px solid #4a4e54; border-radius: 10px; padding: 8px 12px; margin: 0 8px 8px 0; font-size: 15px; }
+  .chip.on { background: #4fc3f7; border-color: #4fc3f7; color: #10222c; }
+  .chip .dot { display: inline-block; width: 10px; height: 10px; border-radius: 5px; margin-right: 8px; vertical-align: 0; }
+  .row { display: flex; align-items: center; flex-wrap: wrap; }
+  .row > * { margin-right: 8px; }
+  .wd { font-weight: 500; }
+
+  .primary { width: 100%; margin-top: 24px; background: #4fc3f7; color: #10222c; border: 0; border-radius: 12px; padding: 16px; font-size: 17px; font-weight: 600; }
+  .primary:active { transform: scale(.98); }
+  .hint { font-size: 13px; color: #7d8288; margin-top: 8px; }
+
+  .addrow { display: flex; }
+  .addrow .input { flex: 1; }
+  .addrow button { margin-left: 8px; background: #4fc3f7; color: #10222c; border: 0; border-radius: 10px; padding: 0 20px; font-weight: 600; font-size: 16px; }
+
+  .list { background: #383b40; border-radius: 16px; padding: 4px 16px; margin-top: 8px; }
+  .li { padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,.08); display: flex; align-items: center; }
+  .li:last-child { border-bottom: 0; }
+  .li .sub { color: #a0a5ab; font-size: 13px; }
+  .li .edge { width: 4px; align-self: stretch; border-radius: 2px; margin-right: 12px; }
+  .li .when { color: #a0a5ab; font-size: 14px; margin-left: auto; padding-left: 12px; white-space: nowrap; }
+  .empty { color: #7d8288; padding: 12px 0; font-size: 15px; }
+
+  nav { position: fixed; left: 0; right: 0; bottom: 0; background: #1d1f22; display: flex; padding: 8px 8px calc(env(safe-area-inset-bottom) + 8px); box-shadow: 0 -2px 8px rgba(0,0,0,.4); }
+  nav button { flex: 1; background: none; border: 0; color: #85858b; font-size: 12px; padding: 4px 0; display: flex; flex-direction: column; align-items: center; }
+  nav button svg { margin-bottom: 4px; }
+  nav button.on { color: #4fc3f7; }
+  .badge { font-size: 11px; background: #4fc3f7; color: #10222c; border-radius: 8px; padding: 0 6px; margin-left: 4px; font-weight: 600; }
+
+  #toast { position: fixed; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 84px); max-width: 528px; margin: 0 auto; background: #4fc3f7; color: #10222c;
+           border-radius: 12px; padding: 12px 16px; font-size: 15px; font-weight: 500; opacity: 0; transform: translateY(8px); pointer-events: none;
+           transition: opacity .2s cubic-bezier(.22,1,.36,1), transform .2s cubic-bezier(.22,1,.36,1); }
+  #toast.on { opacity: 1; transform: none; }
+  #toast.err { background: #e5484d; color: #fff; }
+  #sync { font-size: 13px; color: #7d8288; text-align: center; margin-top: 24px; }
+
+  #sheet { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none; align-items: flex-end; z-index: 5; }
+  #sheet.on { display: flex; }
+  #sheet .box { background: #2e3135; width: 100%; max-width: 560px; margin: 0 auto; border-radius: 20px 20px 0 0; padding: 24px 16px calc(env(safe-area-inset-bottom) + 24px); }
+  #sheet h2 { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
+  .setup { background: #383b40; border-radius: 16px; padding: 20px; color: #a0a5ab; }
+  .setup b { color: #eceef0; font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav>
+  <button data-tab="cal"><span data-ic="cal"></span>Calendar</button>
+  <button data-tab="todo"><span data-ic="todo"></span>To-do</button>
+  <button data-tab="shop"><span data-ic="shop"></span>Shopping</button>
+</nav>
+<div id="toast"></div>
+<div id="sheet"><div class="box" id="sheetBox"></div></div>
+
+<script>
+// ---------- small helpers ----------
+var $ = function (id) { return document.getElementById(id); };
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function load(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function now() { return Date.now(); }
+function newId() { return 'k' + now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function pad(n) { return n < 10 ? '0' + n : '' + n; }
+function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function todayStr() { return ymd(new Date()); }
+function dayOf(s) { var a = String(s).split('-'); return new Date(+a[0], +a[1] - 1, +a[2]); }
+function addDays(s, n) { var d = dayOf(s); d.setDate(d.getDate() + n); return ymd(d); }
+var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function longDay(s) {
+  var n = Math.round((dayOf(s) - dayOf(todayStr())) / 864e5), d = dayOf(s);
+  if (n === 0) return 'today';
+  if (n === 1) return 'tomorrow';
+  return DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()];
+}
+function isDate(v) { return /^\d{4}-\d\d-\d\d$/.test(v || ''); }
+
+var ICONS = {
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  todo: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-6"/>',
+  shop: '<path d="M3 4h2l2.4 11h10.2L20 8H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/>'
+};
+function icon(n, s) { return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + ICONS[n] + '</svg>'; }
+document.querySelectorAll('[data-ic]').forEach(function (el) { el.innerHTML = icon(el.getAttribute('data-ic'), 24); });
+
+// ---------- setup (same link ending as the hub's setup link) ----------
+var cfg = load('phone.cfg', null);
+(function () {
+  var h = location.hash.replace(/^#/, ''), p = {};
+  h.split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) p[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
+  if (p.api && p.key) { cfg = { api: p.api, key: p.key }; save('phone.cfg', cfg); }
+})();
+
+// ---------- talking to the Google Sheet (same Apps Script as the hub) ----------
+var cbN = 0;
+function jsonp(cb) {
+  var name = 'phCb' + (++cbN) + '_' + now(), s = document.createElement('script'), done = false;
+  var timer = setTimeout(function () { finish('timeout'); }, 30000);
+  function finish(err, r) {
+    if (done) return; done = true; clearTimeout(timer);
+    window[name] = function () {};
+    if (s.parentNode) s.parentNode.removeChild(s);
+    cb(err, r);
+  }
+  window[name] = function (r) { if (!r || !r.ok) finish((r && r.error) || 'bad reply'); else finish(null, r); };
+  s.onerror = function () { finish('no connection'); };
+  s.src = cfg.api + (cfg.api.indexOf('?') < 0 ? '?' : '&') + 'key=' + encodeURIComponent(cfg.key) + '&callback=' + name + '&t=' + now();
+  document.body.appendChild(s);
+}
+var postN = 0;
+function postForm(payload, cb) {
+  var name = 'phPost' + (++postN), sent = false, done = false;
+  var ifr = document.createElement('iframe'); ifr.name = name; ifr.style.display = 'none';
+  var f = document.createElement('form');
+  f.method = 'POST'; f.action = cfg.api; f.target = name; f.style.display = 'none'; f.setAttribute('accept-charset', 'UTF-8');
+  var inp = document.createElement('input'); inp.type = 'hidden'; inp.name = 'payload'; inp.value = JSON.stringify(payload);
+  f.appendChild(inp);
+  var timer = setTimeout(finish, 30000);
+  function send() { if (sent) return; sent = true; f.submit(); }
+  function finish() {
+    if (done) return; done = true; clearTimeout(timer);
+    setTimeout(function () { f.remove(); ifr.remove(); }, 2000);
+    cb();
+  }
+  ifr.onload = function () { if (!sent) setTimeout(send, 0); else finish(); };
+  document.body.appendChild(f); document.body.appendChild(ifr);
+  setTimeout(function () { if (!sent) send(); }, 300);
+}
+
+// Changes wait in a queue (kept on the phone) until the Sheet confirms them,
+// so nothing is lost on a bad signal.
+var state = load('phone.state', { people: [], shopping: [], quick: [], todos: [], events: [] });
+var queue = load('phone.queue', []), busy = false, lastErr = '';
+function act(op) {
+  op.at = now(); op.opId = newId(); op.by = me || '';
+  queue.push(op); save('phone.queue', queue);
+  applyLocal(op); render(); flush();
+}
+function applyLocal(op) {
+  if (op.op === 'shopAdd' && !state.shopping.some(function (s) { return s.id === op.id; }))
+    state.shopping.push({ id: op.id, item: op.item, done: false });
+  if (op.op === 'eventAdd') state.events.push({ id: op.id, title: op.title, who: op.who, date: op.date, time: op.time, note: op.note });
+  if (op.op === 'todoAdd') state.todos.push({ id: op.id, text: op.text, who: op.who, type: op.type, days: op.days, date: op.date });
+}
+function flush() {
+  if (busy || !cfg) return;
+  if (!queue.length) { refresh(); return; }
+  busy = true; renderSync('Saving…');
+  var sending = queue.slice(0, 15);
+  postForm({ key: cfg.key, ops: sending }, function () {
+    setTimeout(function () {
+      jsonp(function (err, res) {
+        busy = false;
+        if (err) { lastErr = err; renderSync(); setTimeout(flush, 15000); return; }
+        var applied = {};
+        (res.applied || []).forEach(function (id) { applied[id] = 1; });
+        queue = queue.filter(function (op) { return !applied[op.opId]; });
+        save('phone.queue', queue);
+        setState(res);
+        lastErr = queue.length ? 'not saved yet' : '';
+        if (queue.length) setTimeout(flush, 15000);
+      });
+    }, 400);
+  });
+}
+function refresh() {
+  if (!cfg || busy) return;
+  jsonp(function (err, res) { if (err) { lastErr = err; renderSync(); return; } lastErr = ''; setState(res); });
+}
+function setState(res) {
+  state = { people: res.people || [], shopping: res.shopping || [], quick: res.quick || [], todos: res.todos || [], events: res.events || [] };
+  queue.forEach(applyLocal);   // keep showing what hasn't arrived yet
+  save('phone.state', state);
+  render();
+}
+
+// ---------- who is using this phone ----------
+var me = load('phone.me', '');
+var EVERYONE = { name: 'Everyone', colour: '#4cd98a' };
+function person(n) { return state.people.filter(function (p) { return p.name === n; })[0] || (n === 'Everyone' ? EVERYONE : { name: n, colour: '#85858b' }); }
+function pickMe() {
+  if (!state.people.length) return;
+  sheet('<h2>Who is this phone?</h2><div class="hint" style="margin:0 0 16px">New items are marked as added by you, and are for you unless you choose someone else.</div><div class="chips">' +
+    state.people.map(function (p) { return '<button class="chip' + (p.name === me ? ' on' : '') + '" data-me="' + esc(p.name) + '"><span class="dot" style="background:' + esc(p.colour) + '"></span>' + esc(p.name) + '</button>'; }).join('') + '</div>');
+}
+function sheet(html) { $('sheetBox').innerHTML = html; $('sheet').className = 'on'; }
+function closeSheet() { $('sheet').className = ''; }
+
+// ---------- the three pages ----------
+var tab = load('phone.tab', 'cal');
+var form = { cal: { who: '', date: todayStr(), timed: false, time: '09:00' }, todo: { who: '', type: 'today', days: [], date: todayStr() } };
+var TD_TYPES = [['today', 'Just today'], ['until', 'Until done'], ['daily', 'Every day'], ['days', 'Certain days'],
+                ['date', 'On a date'], ['fortnight', 'Every 2 weeks'], ['monthly', 'Monthly']];
+var DAYKEY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+function whoChips(sel) {
+  var list = state.people.concat([EVERYONE]);
+  return '<div class="chips">' + list.map(function (p) {
+    return '<button class="chip' + (p.name === sel ? ' on' : '') + '" data-who="' + esc(p.name) + '"><span class="dot" style="background:' + esc(p.colour) + '"></span>' + esc(p.name) + '</button>';
+  }).join('') + '</div>';
+}
+function dayChips(sel) {
+  var t = todayStr(), h = '';
+  for (var i = 0; i < 7; i++) {
+    var d = addDays(t, i), dt = dayOf(d);
+    h += '<button class="chip' + (d === sel ? ' on' : '') + '" data-day="' + d + '">' + (i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : DAYKEY[dt.getDay()] + ' ' + dt.getDate()) + '</button>';
+  }
+  return '<div class="chips">' + h + '</div>';
+}
+function dateRow(id, val) {
+  return '<div class="row" style="margin-top:12px"><input type="date" class="input" id="' + id + '" value="' + esc(val) + '"><span class="wd" id="' + id + 'Wd">' + (isDate(val) ? DAYS[dayOf(val).getDay()] : '') + '</span></div>';
+}
+
+function pageCal() {
+  var f = form.cal, who = f.who || me || 'Everyone';
+  var up = state.events.filter(function (e) { return e.date >= todayStr(); })
+    .sort(function (a, b) { return a.date !== b.date ? (a.date < b.date ? -1 : 1) : ((a.time || '') < (b.time || '') ? -1 : 1); }).slice(0, 6);
+  return '<header><h1>Add to the calendar</h1>' + meBtn() + '</header>' +
+    '<input class="input" id="evTitle" maxlength="80" placeholder="What’s happening" autocomplete="off" enterkeyhint="done">' +
+    '<div class="label">For</div>' + whoChips(who) +
+    '<div class="label">Day</div>' + dayChips(f.date) + dateRow('evDate', f.date) +
+    '<div class="label">Time</div><div class="row"><button class="chip' + (f.timed ? '' : ' on') + '" data-timed="0">All day</button>' +
+    '<button class="chip' + (f.timed ? ' on' : '') + '" data-timed="1">At a time</button>' +
+    (f.timed ? '<input type="time" class="input" id="evTime" value="' + esc(f.time) + '" style="margin-bottom:8px">' : '') + '</div>' +
+    '<div class="label">Where or note</div><input class="input" id="evNote" maxlength="120" placeholder="Optional" autocomplete="off">' +
+    '<button class="primary" data-save="cal">Add to calendar</button>' +
+    '<div class="label" style="margin-top:32px">Coming up</div><div class="list">' +
+    (up.length ? up.map(function (e) {
+      return '<div class="li"><span class="edge" style="background:' + esc(person(e.who).colour) + '"></span><div><div>' + esc(e.title) + '</div>' +
+        '<div class="sub">' + esc(e.who) + (e.note ? ' · ' + esc(e.note) : '') + '</div></div><span class="when">' + esc(cap(longDay(e.date))) + (e.time ? ', ' + esc(e.time) : '') + '</span></div>';
+    }).join('') : '<div class="empty">Nothing on the calendar yet</div>') + '</div>';
+}
+function pageTodo() {
+  var f = form.todo, who = f.who || me || 'Everyone', sub = '';
+  if (f.type === 'days') sub = '<div class="label">On these days</div><div class="chips">' + ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(function (k) {
+    return '<button class="chip' + (f.days.indexOf(k) >= 0 ? ' on' : '') + '" data-wd="' + k + '">' + k + '</button>'; }).join('') + '</div>';
+  else if (f.type === 'date' || f.type === 'fortnight' || f.type === 'monthly')
+    sub = '<div class="label">' + (f.type === 'date' ? 'On' : f.type === 'fortnight' ? 'First time on' : 'Starting on, then the same day each month') + '</div>' + dateRow('tdDate', f.date);
+  else sub = '<div class="hint">' + { today: 'Shows on the hub today only', until: 'Stays on the list until someone ticks it', daily: 'Shows every day, tick it each day' }[f.type] + '</div>';
+  var mine = state.todos.filter(function (t) { return t.who === who; });
+  return '<header><h1>Add a to-do</h1>' + meBtn() + '</header>' +
+    '<input class="input" id="tdText" maxlength="120" placeholder="What needs doing" autocomplete="off" enterkeyhint="done">' +
+    '<div class="label">For</div>' + whoChips(who) +
+    '<div class="label">When</div><div class="chips">' + TD_TYPES.map(function (x) {
+      return '<button class="chip' + (x[0] === f.type ? ' on' : '') + '" data-type="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' + sub +
+    '<button class="primary" data-save="todo">Add to-do</button>' +
+    '<div class="label" style="margin-top:32px">' + esc(who) + '’s to-dos</div><div class="list">' +
+    (mine.length ? mine.slice(-8).reverse().map(function (t) {
+      return '<div class="li"><span class="edge" style="background:' + esc(person(t.who).colour) + '"></span><div>' + esc(t.text) + '</div><span class="when">' + esc(todoWhen(t)) + '</span></div>';
+    }).join('') : '<div class="empty">No to-dos yet</div>') + '</div>';
+}
+function todoWhen(t) {
+  if (t.type === 'today') return 'Today';
+  if (t.type === 'until') return 'Until done';
+  if (t.type === 'daily') return 'Every day';
+  if (t.type === 'days') return 'Every ' + String(t.days || '').split(' ').join(', ');
+  if (t.type === 'date') return isDate(t.date) ? cap(longDay(t.date)) : 'On a date';
+  if (t.type === 'fortnight') return 'Every 2 weeks';
+  if (t.type === 'monthly') return 'Monthly';
+  return '';
+}
+function pageShop() {
+  var open = state.shopping.filter(function (s) { return !s.done; });
+  var have = {}; open.forEach(function (s) { have[String(s.item).toLowerCase()] = 1; });
+  var quick = (state.quick || []).filter(function (q) { return !have[String(q).toLowerCase()]; });
+  return '<header><h1>Shopping</h1>' + meBtn() + '</header>' +
+    '<div class="addrow"><input class="input" id="shopIn" maxlength="80" placeholder="Add something to buy" autocomplete="off" enterkeyhint="send"><button data-save="shop">Add</button></div>' +
+    (quick.length ? '<div class="label">Quick add</div><div class="chips">' + quick.map(function (q) {
+      return '<button class="chip" data-quick="' + esc(q) + '">+ ' + esc(q) + '</button>'; }).join('') + '</div>' : '') +
+    '<div class="label" style="margin-top:32px">On the list' + (open.length ? '<span class="badge">' + open.length + '</span>' : '') + '</div><div class="list">' +
+    (open.length ? open.map(function (s) { return '<div class="li">' + esc(s.item) + '</div>'; }).join('') : '<div class="empty">Nothing on the list</div>') + '</div>';
+}
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function meBtn() { return me ? '<button id="me" data-pickme="1"><span class="dot" style="background:' + esc(person(me).colour) + '"></span>' + esc(me) + '</button>' : ''; }
+
+function render() {
+  if (!cfg) {
+    $('app').innerHTML = '<header><h1>Family Hub</h1></header><div class="setup"><b>Not connected yet.</b><br><br>' +
+      'Open this page once with the same link ending as the hub&rsquo;s setup link: take the setup link and change <b>hub.html</b> to <b>phone.html</b>. ' +
+      'Then use &ldquo;Add to Home Screen&rdquo; so it opens like an app.</div>';
+    return;
+  }
+  // keep what is being typed when the page redraws
+  var keep = {};
+  ['evTitle', 'evNote', 'tdText', 'shopIn'].forEach(function (id) { if ($(id)) keep[id] = $(id).value; });
+  var focus = document.activeElement && document.activeElement.id;
+  $('app').innerHTML = (tab === 'cal' ? pageCal() : tab === 'todo' ? pageTodo() : pageShop()) + '<div id="sync"></div>';
+  Object.keys(keep).forEach(function (id) { if ($(id)) $(id).value = keep[id]; });
+  if (focus && $(focus) && $(focus).tagName === 'INPUT' && $(focus).type === 'text') $(focus).focus();
+  document.querySelectorAll('nav button').forEach(function (b) { b.className = b.getAttribute('data-tab') === tab ? 'on' : ''; });
+  renderSync();
+}
+function renderSync(msg) {
+  if (!$('sync')) return;
+  $('sync').innerHTML = msg || (queue.length ? queue.length + ' waiting to save' + (lastErr ? ' (' + esc(lastErr) + ', trying again)' : '') : lastErr ? 'Offline: ' + esc(lastErr) : 'Saved to the family hub');
+}
+var toastT;
+function toast(msg, err) {
+  var t = $('toast'); t.textContent = msg; t.className = 'on' + (err ? ' err' : '');
+  clearTimeout(toastT); toastT = setTimeout(function () { t.className = err ? 'err' : ''; }, 2600);
+}
+
+// ---------- taps ----------
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) { if (e.target.id === 'sheet') closeSheet(); return; }
+  var a = function (n) { return b.getAttribute(n); };
+  if (a('data-tab')) { tab = a('data-tab'); save('phone.tab', tab); render(); window.scrollTo(0, 0); return; }
+  if (a('data-me')) { me = a('data-me'); save('phone.me', me); form.cal.who = form.todo.who = ''; closeSheet(); render(); return; }
+  if (a('data-pickme')) { pickMe(); return; }
+  if (a('data-who')) { form[tab === 'cal' ? 'cal' : 'todo'].who = a('data-who'); render(); return; }
+  if (a('data-day')) { form.cal.date = a('data-day'); render(); return; }
+  if (a('data-timed')) { form.cal.timed = a('data-timed') === '1'; if ($('evTime')) form.cal.time = $('evTime').value; render(); return; }
+  if (a('data-type')) { form.todo.type = a('data-type'); if (form.todo.type === 'days' && !form.todo.days.length) form.todo.days = [DAYKEY[new Date().getDay()]]; render(); return; }
+  if (a('data-wd')) { var k = a('data-wd'), d = form.todo.days, i = d.indexOf(k); if (i >= 0) d.splice(i, 1); else d.push(k); render(); return; }
+  if (a('data-quick')) { addShop(a('data-quick')); return; }
+  if (a('data-save') === 'cal') saveEvent();
+  if (a('data-save') === 'todo') saveTodo();
+  if (a('data-save') === 'shop') addShop($('shopIn').value);
+});
+document.addEventListener('change', function (e) {
+  if (e.target.id === 'evDate' && isDate(e.target.value)) { form.cal.date = e.target.value; render(); }
+  if (e.target.id === 'tdDate' && isDate(e.target.value)) { form.todo.date = e.target.value; render(); }
+  if (e.target.id === 'evTime') form.cal.time = e.target.value;
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Enter') return;
+  if (e.target.id === 'shopIn') addShop(e.target.value);
+  else if (e.target.id === 'evTitle' || e.target.id === 'tdText') e.target.blur();
+});
+
+function saveEvent() {
+  var f = form.cal, title = $('evTitle').value.trim(), time = f.timed ? ($('evTime') ? $('evTime').value : f.time).slice(0, 5) : '';
+  if (!title) { $('evTitle').focus(); toast('Type what’s happening first', true); return; }
+  if (!isDate(f.date)) { toast('Pick a day first', true); return; }
+  if (f.timed && !/^\d\d:\d\d$/.test(time)) { toast('Pick a time first', true); return; }
+  act({ op: 'eventAdd', id: newId(), title: title, who: f.who || me || 'Everyone', date: f.date, time: time, note: $('evNote').value.trim() });
+  $('evTitle').value = ''; $('evNote').value = '';
+  toast('Added for ' + longDay(f.date) + (time ? ' at ' + time : ''));
+}
+function saveTodo() {
+  var f = form.todo, text = $('tdText').value.trim();
+  if (!text) { $('tdText').focus(); toast('Type the to-do first', true); return; }
+  var dated = f.type === 'date' || f.type === 'fortnight' || f.type === 'monthly';
+  if (dated && !isDate(f.date)) { toast('Pick a day first', true); return; }
+  if (f.type === 'days' && !f.days.length) { toast('Pick at least one day', true); return; }
+  var order = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].filter(function (k) { return f.days.indexOf(k) >= 0; });
+  var who = f.who || me || 'Everyone';
+  act({ op: 'todoAdd', id: newId(), text: text, who: who, type: f.type, days: f.type === 'days' ? order.join(' ') : '',
+        date: f.type === 'today' ? todayStr() : dated ? f.date : '' });
+  $('tdText').value = '';
+  toast('Added for ' + who);
+}
+function addShop(txt) {
+  txt = String(txt || '').trim();
+  if (!txt) { if ($('shopIn')) $('shopIn').focus(); return; }
+  txt = txt.charAt(0).toUpperCase() + txt.slice(1);
+  if (state.shopping.some(function (s) { return !s.done && String(s.item).toLowerCase() === txt.toLowerCase(); })) { toast(txt + ' is already on the list'); return; }
+  act({ op: 'shopAdd', id: newId(), item: txt });
+  if ($('shopIn')) { $('shopIn').value = ''; $('shopIn').focus(); }
+  toast(txt + ' added');
+}
+
+// ---------- start ----------
+render();
+if (cfg) {
+  jsonp(function (err, res) {
+    if (err) { lastErr = err; renderSync(); }
+    else { setState(res); if (!me && state.people.length) pickMe(); }
+    flush();
+  });
+  setInterval(function () { if (queue.length) flush(); else refresh(); }, 60000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) flush(); });
+}
+</script>
+</body>
+</html>
