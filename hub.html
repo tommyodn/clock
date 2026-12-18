@@ -26,7 +26,7 @@
   /* iOS Safari only sends taps on plain elements up to the page's click listener
      when they look clickable, so every tappable thing gets cursor: pointer. */
   [data-go], [data-photos], [data-ev], [data-evday], [data-evmore], [data-evadd], [data-evall], [data-btn], [data-shop], [data-quick], [data-star], [data-qdel], [data-qnew], #quickEdit, [data-td], [data-tdi], [data-tdadd], #tdTypes .chip, #tdSub .chip, .evdc, [data-note], [data-preset], [data-adj],
-  [data-plus], [data-stop], [data-person], [data-sw], [data-pen], [data-close], [data-station], [data-m], [data-list], [data-dev], [data-spwho], #show, #show *,
+  [data-plus], [data-stop], [data-person], [data-sw], [data-pen], [data-close], [data-station], [data-m], [data-list], [data-dev], [data-spwho], [data-tr], [data-plback], [data-plplay], #show, #show *,
   .tile, .tab, .card, .chip, .item, .note, .preset, .person, .sw, #ov, #dim, #sync, #ov * { cursor: pointer; }
 
   .fx { display: -webkit-box; display: -webkit-flex; display: flex; }
@@ -437,6 +437,20 @@
   .person { font-weight: 500; margin: 0 8px 12px 0; }
   #toast { border-radius: 12px; padding: 12px 20px; }
   #alarm button { font-weight: 600; }
+  /* playlist songs (v34) */
+  .plhead { margin-bottom: 12px; }
+  .plback { background: none; border: 0; color: #4fc3f7; font-size: 17px; font-weight: 500; padding: 8px 0; font-family: inherit; }
+  .pltitle { font-size: 20px; font-weight: 600; margin: 4px 0 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .plplay { width: 100%; }
+  .plplay svg { display: inline-block !important; vertical-align: -3px; margin: 0 8px 0 0 !important; }
+  .trk { padding: 10px 8px; border-radius: 10px; }
+  .trk:active { background: #44484e; }
+  .trk .tn { font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .trk .ta { font-size: 15px; color: #a0a5ab; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .trk .tdur { font-size: 15px; color: #a0a5ab; margin-left: 8px; -webkit-flex-shrink: 0; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+  .trk.on .tn { color: #4fc3f7; font-weight: 500; }
+  .trk.off { opacity: .45; }
+
   @media (max-width: 760px) {
     #top { height: 62px; padding: 0 14px; } #time { font-size: 32px; } #date { font-size: 14px; } #weather { font-size: 17px; }
     #home { -webkit-flex-direction: column; flex-direction: column; overflow-y: auto; -webkit-overflow-scrolling: touch; }
@@ -542,7 +556,7 @@
       <div id="mMsg" class="muted" style="margin-top:14px;font-size:17px"></div>
     </div>
     <div style="width:300px" class="scroll">
-      <h2>Your playlists</h2>
+      <h2 id="mListsH">Your playlists</h2>
       <div id="mLists"><div class="muted">Loading&hellip;</div></div>
     </div>
   </div>
@@ -616,7 +630,7 @@
 (function () {
 'use strict';
 
-var VERSION = '33';   // keep in step with version.txt
+var VERSION = '34';   // keep in step with version.txt
 
 // ---------------- helpers ----------------
 function $(id) { return document.getElementById(id); }
@@ -711,7 +725,7 @@ function applyLocal(st, op) {
   }
 }
 
-var NEED_API = 16;
+var NEED_API = 17;
 function setServerState(s) {
   $('ver').innerHTML = 'Hub version ' + VERSION + ((s.api || 0) < NEED_API ? ' &middot; Google script out of date' : '');
   var st = { people: s.people || [], buttons: s.buttons || [], latest: s.latest || {}, recent: s.recent || [],
@@ -1688,7 +1702,7 @@ function convert() {
 
 // ---------------- Spotify remote ----------------
 // Everything goes through the Google backend (?sp=...), which holds the Spotify login.
-var sp = { st: null, at: 0, busy: false, lists: null, listsAt: 0, msg: '', who: load('hub.spWho', ''), accounts: [] };
+var sp = { st: null, at: 0, busy: false, lists: null, listsAt: 0, open: null, tracks: null, trMsg: '', msg: '', who: load('hub.spWho', ''), accounts: [] };
 
 function spReq(action, params, cb) {
   if (!cfg) { if (cb) cb('not set up'); return; }
@@ -1728,7 +1742,7 @@ function spLoadLists(force) {
 function spSwitch(who) {
   if (who === sp.who) return;
   sp.who = who; save('hub.spWho', who);
-  sp.st = null; sp.lists = null; sp.msg = ''; sp.busy = false; spLastArt = null;
+  sp.st = null; sp.lists = null; sp.open = null; sp.tracks = null; sp.msg = ''; sp.busy = false; spLastArt = null;
   renderMusic();
   spRefresh(); spLoadLists(true);
 }
@@ -1785,7 +1799,9 @@ function renderMusic() {
   $('mPlay').innerHTML = ico(playing ? 'pause' : 'play', 36);
   $('mMsg').innerHTML = (sp.busy ? 'Working&hellip; ' : '') + esc(sp.msg || '');
 
-  if (sp.lists) {
+  $('mListsH').style.display = sp.open ? 'none' : '';
+  if (sp.open) renderTracks();
+  else if (sp.lists) {
     $('mLists').innerHTML = sp.lists.length ? sp.lists.map(function (l, i) {
       return '<div class="plist fx mid" data-list="' + i + '">' + (l.image ? artHtml(l.image, 54) : '<div class="ph"></div>') +
         '<div class="grow" style="overflow:hidden;white-space:nowrap;text-overflow:ellipsis">' + esc(l.name) + '</div></div>';
@@ -1793,6 +1809,48 @@ function renderMusic() {
     var imgs = $('mLists').querySelectorAll('img');
     for (var i = 0; i < imgs.length; i++) { imgs[i].style.width = '54px'; imgs[i].style.height = '54px'; imgs[i].style.borderRadius = '6px'; imgs[i].style.marginRight = '12px'; }
   }
+}
+// the songs of the open playlist, in the right-hand column
+var spTrKey = '';
+function renderTracks() {
+  var o = sp.open, cur = sp.st && sp.st.active && sp.st.track ? sp.st.track.uri : '';
+  var key = o.uri + '|' + (sp.tracks ? sp.tracks.length : '-') + '|' + sp.trMsg + '|' + cur;
+  if (key === spTrKey && $('plTracks')) return;   // nothing changed: keep the scroll position
+  spTrKey = key;
+  var h = '<div class="plhead"><button class="plback" data-plback>&lsaquo; Playlists</button>' +
+    '<div class="pltitle">' + esc(o.name) + '</div>' +
+    '<button class="btn plplay" data-plplay>' + ico('play', 18) + 'Play</button></div><div id="plTracks">';
+  if (!sp.tracks) h += '<div class="muted">Loading&hellip;</div>';
+  else if (!sp.tracks.length) h += '<div class="muted">' + esc(sp.trMsg || 'This playlist is empty') + '</div>';
+  else h += sp.tracks.map(function (t, i) {
+    return '<div class="trk fx mid' + (t.uri && t.uri === cur ? ' on' : '') + (t.uri ? '' : ' off') + '" data-tr="' + i + '"><div class="grow" style="overflow:hidden">' +
+      '<div class="tn">' + esc(t.name) + '</div><div class="ta">' + esc(t.by) + '</div></div>' +
+      '<div class="tdur">' + (t.ms ? mmss(t.ms) : '') + '</div></div>';
+  }).join('');
+  $('mLists').innerHTML = h + '</div>';
+}
+function openList(i) {
+  var l = sp.lists && sp.lists[i];
+  if (!l) return;
+  sp.open = l; sp.tracks = null; sp.trMsg = ''; spTrKey = '';
+  renderMusic();
+  var col = $('mLists').parentNode; if (col) col.scrollTop = 0;
+  spReq('tracks', '&id=' + encodeURIComponent(l.uri), function (err, r) {
+    if (sp.open !== l) return;   // closed or another list opened meanwhile
+    if (err) { sp.tracks = []; sp.trMsg = 'Can\u2019t reach Google: ' + err; }
+    else { sp.tracks = r.tracks || []; sp.trMsg = r.error || ''; }
+    renderMusic();
+  });
+}
+function closeList() {
+  sp.open = null; sp.tracks = null; spTrKey = '';
+  renderMusic();
+}
+// play a playlist, from a given song when one is passed
+function spPlay(uri, track) {
+  var extra = '&uri=' + encodeURIComponent(uri) + (track ? '&track=' + encodeURIComponent(track) : '');
+  if (sp.st && sp.st.active && sp.st.device && sp.st.device.id) spCommand('play', '&device=' + encodeURIComponent(sp.st.device.id) + extra);
+  else pickDevice(extra);
 }
 // move the progress bar every second between updates from Spotify
 function tickMusic() {
@@ -1805,7 +1863,7 @@ function tickMusic() {
   $('mBar').style.width = st.duration ? (100 * pos / st.duration).toFixed(1) + '%' : '0';
 }
 var DEV_ICON = { Smartphone: lico('phone', 28), Computer: lico('laptop', 28), Speaker: lico('speaker', 28), TV: lico('tv', 28), Tablet: lico('phone', 28), CastAudio: lico('speaker', 28), AVR: lico('speaker', 28), Automobile: lico('car', 28) };
-function pickDevice(thenPlayUri) {
+function pickDevice(thenPlay) {
   overlay('<div class="panel" style="width:600px"><h2>Play on&hellip;</h2><div id="devList" class="muted">Looking for devices&hellip;</div>' +
     '<div class="muted" style="margin-top:10px;font-size:15px">Don&rsquo;t see yours? Open the Spotify app on it first, then tap Refresh.</div>' +
     '<div style="text-align:right;margin-top:12px"><button class="btn ghost" id="devRefresh">Refresh</button><button class="btn ghost" data-close style="margin-left:10px">Close</button></div></div>',
@@ -1815,7 +1873,7 @@ function pickDevice(thenPlayUri) {
       if (d) {
         var id = d.getAttribute('data-dev');
         closeOverlay();
-        if (thenPlayUri) spCommand('play', '&device=' + encodeURIComponent(id) + '&uri=' + encodeURIComponent(thenPlayUri));
+        if (thenPlay) spCommand('play', '&device=' + encodeURIComponent(id) + thenPlay);
         else spCommand('transfer', '&device=' + encodeURIComponent(id));
       }
     });
@@ -1849,11 +1907,10 @@ function musicTap(action) {
     spCommand('vol', '&v=' + v);
   } else if (action === 'devices') pickDevice(null);
 }
-function playList(i) {
-  var l = sp.lists && sp.lists[i];
-  if (!l) return;
-  if (sp.st && sp.st.active && sp.st.device && sp.st.device.id) spCommand('play', '&device=' + encodeURIComponent(sp.st.device.id) + '&uri=' + encodeURIComponent(l.uri));
-  else pickDevice(l.uri);
+function playTrack(i) {
+  var t = sp.tracks && sp.tracks[i];
+  if (!t || !t.uri || !sp.open) return;
+  spPlay(sp.open.uri, t.uri);
 }
 // how often to ask: every 5 s on the Spotify tab, every 30 s otherwise (for the home card)
 setInterval(function () {
@@ -2235,7 +2292,10 @@ document.addEventListener('click', function (e) {
   var evd = closest(el, 'data-evday'); if (evd) { dayDetail(evd.getAttribute('data-evday')); return; }
   var sw = closest(el, 'data-spwho'); if (sw) { spSwitch(sw.getAttribute('data-spwho')); return; }
   var mm = closest(el, 'data-m'); if (mm) { musicTap(mm.getAttribute('data-m')); return; }
-  var pl = closest(el, 'data-list'); if (pl) { playList(+pl.getAttribute('data-list')); return; }
+  var pl = closest(el, 'data-list'); if (pl) { openList(+pl.getAttribute('data-list')); return; }
+  var tr = closest(el, 'data-tr'); if (tr) { playTrack(+tr.getAttribute('data-tr')); return; }
+  if (closest(el, 'data-plback')) { closeList(); return; }
+  if (closest(el, 'data-plplay')) { if (sp.open) spPlay(sp.open.uri, ''); return; }
   var rs = closest(el, 'data-station'); if (rs) { tapStation(rs.getAttribute('data-station')); return; }
   var g = closest(el, 'data-go'); if (g) { go(g.getAttribute('data-go')); return; }
   var b = closest(el, 'data-btn'); if (b) { tapButton(+b.getAttribute('data-btn')); return; }
