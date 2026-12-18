@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Home">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:400,500,600,700">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600">
 <title>Family Hub</title>
 <!--
   Family Hub. Written for an iPad 2 on iOS 9 (Safari 9):
@@ -45,12 +45,12 @@
   /* flip clock */
   #clockW { width: 216px; padding: 10px 0 0 20px; -webkit-flex-shrink: 0; flex-shrink: 0; }
   .fl { position: relative; width: 86px; height: 82px; margin-right: 8px; border-radius: 10px; text-align: center;
-        font-size: 62px; font-weight: 700; line-height: 82px; color: #f2f2f2; letter-spacing: -1px;
+        font-size: 62px; font-weight: 600; line-height: 82px; color: #f2f2f2; letter-spacing: -1px;
         background: #2b2f34; background: -webkit-linear-gradient(top, #50565e 0%, #31363c 49%, #16191c 51%, #25292e 100%);
         background: linear-gradient(to bottom, #50565e 0%, #31363c 49%, #16191c 51%, #25292e 100%);
         box-shadow: 0 3px 7px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.15); text-shadow: 0 2px 3px rgba(0,0,0,.5); }
   .fl:after { content: ''; position: absolute; left: 0; right: 0; top: 49%; height: 2px; background: rgba(0,0,0,.65); }
-  #date { font-size: 15px; font-weight: 700; color: #8fe36b; margin-top: 6px; letter-spacing: .5px; text-transform: uppercase; }
+  #date { font-size: 15px; font-weight: 600; color: #8fe36b; margin-top: 6px; letter-spacing: .5px; text-transform: uppercase; }
   #weather { font-size: 21px; text-align: right; line-height: 1.25; }
   .wxi { vertical-align: middle; display: inline-block; }
   #weather .wxi { margin: -6px 0 -4px; }
@@ -73,16 +73,16 @@
   .tab.on:after { content: ""; position: absolute; top: 0; left: 30%; right: 30%; height: 4px;
                   background: #2f8f7f; border-radius: 0 0 4px 4px; }
   .badge { position: absolute; top: 6px; left: 55%; background: #e0583e; color: #fff; font-size: 14px;
-           font-weight: 700; border-radius: 11px; min-width: 22px; height: 22px; line-height: 22px; padding: 0 6px; }
+           font-weight: 600; border-radius: 11px; min-width: 22px; height: 22px; line-height: 22px; padding: 0 6px; }
 
   /* home: log tiles */
   #tiles { margin: -6px; padding-bottom: 10px; -webkit-align-content: flex-start; align-content: flex-start; }
   /* weather panel on Home */
   #fc { height: 124px; }
   .wnow { width: 262px; padding: 10px 10px 8px 16px; border-left: 1px solid rgba(255,255,255,.1); position: relative; -webkit-flex-shrink: 0; flex-shrink: 0; }
-  .wnow .place { font-size: 22px; font-weight: 700; line-height: 1.1; text-shadow: 0 1px 3px rgba(0,0,0,.4); }
+  .wnow .place { font-size: 22px; font-weight: 600; line-height: 1.1; text-shadow: 0 1px 3px rgba(0,0,0,.4); }
   .wnow .region { font-size: 14px; opacity: .75; }
-  .wnow .wdate { font-size: 15px; font-weight: 700; color: #8fe36b; margin-top: 3px; letter-spacing: .5px; }
+  .wnow .wdate { font-size: 15px; font-weight: 600; color: #8fe36b; margin-top: 3px; letter-spacing: .5px; }
   .wnow .cond { font-size: 17px; margin-top: 2px; opacity: .9; }
   .wnow .big { position: absolute; right: 14px; top: 6px; text-align: right; }
   .wnow .temp { font-size: 46px; font-weight: 300; line-height: 1; text-shadow: 0 2px 4px rgba(0,0,0,.4); }
@@ -93,11 +93,11 @@
   .wdays { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; background: rgba(0,0,0,.28); }
   .wday { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; text-align: center; padding-top: 9px; border-left: 1px solid rgba(255,255,255,.1); }
   .wday.today { background: rgba(255,255,255,.08); }
-  .wday .dn { font-size: 16px; font-weight: 700; letter-spacing: .5px; }
+  .wday .dn { font-size: 16px; font-weight: 600; letter-spacing: .5px; }
   .wday.we .dn { color: #7cc4ff; }
   .wday .dd { font-size: 13px; opacity: .6; }
   .wday .ic { height: 42px; margin-top: 2px; }
-  .wday .hi { font-size: 18px; font-weight: 700; }
+  .wday .hi { font-size: 18px; font-weight: 600; }
   .wday .lo { opacity: .6; font-weight: 400; }
   .wday .rn { font-size: 13px; font-weight: 400; color: #8cc8ff; margin-left: 4px; }
   #homeRow { min-height: 0; }
@@ -105,7 +105,7 @@
   #week { height: 64px; -webkit-flex-shrink: 0; flex-shrink: 0; }
   .wkday { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; min-width: 0; background: #fff; border-radius: 12px; margin-right: 6px; padding: 4px 5px; overflow: hidden; box-sizing: border-box; }
   .wkday.today { box-shadow: inset 0 0 0 3px #2f8f7f; }
-  .wkh { font-size: 12px; font-weight: 700; text-transform: uppercase; color: #555; padding: 0 2px 2px; line-height: 14px; }
+  .wkh { font-size: 12px; font-weight: 600; text-transform: uppercase; color: #555; padding: 0 2px 2px; line-height: 14px; }
   .wkh span { color: #999; }
   .wkh.we { color: #3a7bd5; }
   .wkhint { font-size: 13px; color: #999; padding: 4px 2px; line-height: 1.3; }
@@ -113,19 +113,19 @@
         white-space: nowrap; text-overflow: ellipsis; }
   .ev.big { font-size: 19px; line-height: 1.3; white-space: normal; border-left-width: 5px; border-radius: 6px; padding: 10px 12px; margin-bottom: 8px; }
   .evsub { font-size: 15px; color: #777; margin-top: 2px; }
-  .evdate { font-size: 15px; font-weight: 700; color: #2f8f7f; text-transform: uppercase; margin: 12px 0 6px; }
+  .evdate { font-size: 15px; font-weight: 600; color: #2f8f7f; text-transform: uppercase; margin: 12px 0 6px; }
   .evdate:first-child { margin-top: 0; }
-  .evmore { font-size: 12px; color: #2f8f7f; font-weight: 700; padding: 0 2px; line-height: 14px; }
+  .evmore { font-size: 12px; color: #2f8f7f; font-weight: 600; padding: 0 2px; line-height: 14px; }
   .wkside { width: 54px; -webkit-flex-shrink: 0; flex-shrink: 0; }
   .wkbtn { height: 30px; border-radius: 10px; background: #2f8f7f; color: #fff; font-size: 24px; text-align: center; line-height: 29px; margin-bottom: 4px; }
-  .wkbtn.list { background: #fff; color: #2f8f7f; font-size: 13px; font-weight: 700; line-height: 30px; height: 30px; padding-top: 0; box-sizing: border-box; margin-bottom: 0; }
+  .wkbtn.list { background: #fff; color: #2f8f7f; font-size: 13px; font-weight: 600; line-height: 30px; height: 30px; padding-top: 0; box-sizing: border-box; margin-bottom: 0; }
   .tile { width: 190px; height: 141px; margin: 6px; background: #fff; border-radius: 16px; padding: 14px 14px 10px;
           border: 3px solid transparent; box-shadow: 0 1px 3px rgba(0,0,0,.08); text-align: center; position: relative; }
   .tile:active { background: #e9f5f2; }
   .tile .em { font-size: 44px; line-height: 52px; }
   .tile .lb { font-size: 18px; font-weight: 600; margin-top: 2px; line-height: 1.15; height: 42px; overflow: hidden; }
   .tile .st { font-size: 15px; color: #666; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tile .who { font-weight: 700; }
+  .tile .who { font-weight: 600; }
   .tile.due { border-color: #e0583e; background: #fff4f1; }
   .tile.due .st { color: #c0392b; }
 
@@ -161,7 +161,7 @@
   .tdcol.home:nth-child(2n), .tdcol.home:last-child { margin-right: 0; }
   .tdcol.home .td { font-size: 19px; }
   .tdcol.home .td .box { width: 32px; height: 32px; line-height: 28px; }
-  .tdh { font-size: 19px; font-weight: 700; margin-bottom: 8px; }
+  .tdh { font-size: 19px; font-weight: 600; margin-bottom: 8px; }
   .tdh .av { width: 36px; height: 36px; border-radius: 18px; color: #fff; text-align: center; line-height: 36px; font-size: 18px; margin-right: 9px; }
   .tdplus { width: 36px; height: 36px; border-radius: 18px; background: #e8e1d4; color: #23403b; text-align: center; line-height: 34px; font-size: 26px; font-weight: 400; }
   .td { padding: 8px 0; border-top: 1px solid #efe9de; font-size: 17px; }
@@ -174,8 +174,8 @@
   .td.done .box { background: #2f8f7f; color: #fff; }
   .td.up { padding-left: 2px; }
   .td.up .tx { color: #555; }
-  .td .who { width: 24px; height: 24px; border-radius: 12px; color: #fff; font-size: 13px; font-weight: 700; text-align: center; line-height: 24px; margin-left: 8px; -webkit-flex-shrink: 0; flex-shrink: 0; }
-  .tdlater { font-size: 13px; font-weight: 700; color: #999; text-transform: uppercase; letter-spacing: .5px; margin: 12px 0 2px; }
+  .td .who { width: 24px; height: 24px; border-radius: 12px; color: #fff; font-size: 13px; font-weight: 600; text-align: center; line-height: 24px; margin-left: 8px; -webkit-flex-shrink: 0; flex-shrink: 0; }
+  .tdlater { font-size: 13px; font-weight: 600; color: #999; text-transform: uppercase; letter-spacing: .5px; margin: 12px 0 2px; }
   #homeTodo .td:first-child { border-top: 0; }
   .star { font-size: 26px; color: #c9bfae; padding: 0 8px 0 16px; line-height: 1; }
   .star.on { color: #f0b400; }
@@ -207,7 +207,7 @@
   #mArt { width: 220px; height: 220px; border-radius: 14px; background: #ddd5c7; -webkit-flex-shrink: 0; flex-shrink: 0;
           box-shadow: 0 4px 14px rgba(0,0,0,.18); text-align: center; line-height: 220px; font-size: 80px; overflow: hidden; }
   #mArt img { width: 220px; height: 220px; display: block; }
-  #mTitle { font-size: 30px; font-weight: 700; line-height: 1.15; margin-top: 4px; }
+  #mTitle { font-size: 30px; font-weight: 600; line-height: 1.15; margin-top: 4px; }
   #mArtist { font-size: 21px; color: #555; margin-top: 6px; }
   .mbar { height: 8px; background: #ddd5c7; border-radius: 4px; margin-top: 18px; overflow: hidden; }
   .mbar div { height: 8px; background: #2f8f7f; width: 0; }
@@ -217,7 +217,7 @@
   .mbtn.big { width: 84px; height: 84px; border-radius: 42px; background: #1db954; color: #fff; font-size: 34px; }
   .mbtn svg { margin-left: auto; margin-right: auto; }
   .play svg { margin: 28px auto 0 !important; }
-  .mbtn.sm { width: 54px; height: 54px; border-radius: 27px; font-size: 22px; font-weight: 700; }
+  .mbtn.sm { width: 54px; height: 54px; border-radius: 27px; font-size: 22px; font-weight: 600; }
   .mbtn.onoff { background: #cfeee0; }
   .plist { background: #fff; border-radius: 12px; padding: 8px; margin-bottom: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.06); font-size: 18px; }
   .plist img, .plist .ph { width: 54px; height: 54px; border-radius: 6px; margin-right: 12px; background: #ddd5c7; -webkit-flex-shrink: 0; flex-shrink: 0; }
@@ -232,7 +232,7 @@
   /* radio */
   .station { background: #fff; border-radius: 20px; padding: 26px 30px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
   .station .sl { width: 96px; height: 96px; border-radius: 20px; text-align: center; line-height: 96px; font-size: 54px; margin-right: 24px; background: #ffe9a8; -webkit-flex-shrink: 0; flex-shrink: 0; }
-  .station .sn { font-size: 30px; font-weight: 700; }
+  .station .sn { font-size: 30px; font-weight: 600; }
   .station .ss { font-size: 19px; color: #777; margin-top: 4px; }
   .station.on { background: #e3f4ef; }
   .play { width: 96px; height: 96px; border-radius: 48px; border: 0; background: #2f8f7f; color: #fff; font-size: 40px; line-height: 96px; text-align: center; padding: 0; }
@@ -264,7 +264,7 @@
   #alarm.on { display: -webkit-box; display: -webkit-flex; display: flex; }
   #alarm.flash { background: #b83a24; }
   #alarm h1 { font-size: 64px; margin: 0 0 30px; }
-  #alarm button { font-size: 34px; padding: 22px 70px; border-radius: 20px; border: 0; background: #fff; color: #b83a24; font-weight: 700; }
+  #alarm button { font-size: 34px; padding: 22px 70px; border-radius: 20px; border: 0; background: #fff; color: #b83a24; font-weight: 600; }
   #dim { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: #000; opacity: .62; z-index: 25; display: none; }
   #dim.black { opacity: 1; }
 
@@ -288,7 +288,7 @@
      charcoal page, grey rounded panels, white text, bright accents:
      cyan #4fc3f7 (main), green #4cd98a, pink #f06aa8, orange #f5a623 */
   body { background: #26282c; color: #eceef0; }
-  h2 { color: #fff; font-weight: 700; }
+  h2 { color: #fff; font-weight: 600; }
   #top { background: #1d1f22; box-shadow: 0 2px 8px rgba(0,0,0,.5); }
   #date, .wnow .wdate { color: #4fc3f7; }
   .wnow, .wday { border-left-color: rgba(255,255,255,.06); }
@@ -347,6 +347,96 @@
   #toast { background: #4fc3f7; color: #10222c; box-shadow: 0 6px 20px rgba(0,0,0,.5); }
   #toast button { border-color: #10222c; color: #10222c; }
   #setupmsg { background: #4a3f1e; color: #ffe08a; }
+
+  /* ===== unslop polish (v33) =====
+     direction: glanceable, warm, steady. 4px grid; one accent (cyan #4fc3f7) for the main action,
+     today and the selection; family colours and the weather are the only other colour.
+     weights 400/500/600, sentence case, radius: small 8, controls 10, cards 16, panels 20 */
+  b, strong { font-weight: 600; }
+  h2 { font-size: 20px; font-weight: 600; margin: 0 0 12px; }
+  .panel h2 { font-size: 24px; }
+  .view { padding: 20px 24px 12px; }
+  .lico { display: inline-block; vertical-align: middle; }
+  /* top bar */
+  #clockW { padding: 12px 0 0 24px; }
+  .fl { background: #2c2e32; box-shadow: inset 0 1px 0 rgba(255,255,255,.06); text-shadow: none; font-weight: 600; letter-spacing: 0; border-radius: 12px; }
+  .fl:after { top: 50%; height: 1px; background: rgba(0,0,0,.5); }
+  #date { font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; color: #a0a5ab; margin-top: 8px; }
+  .wnow { padding: 12px 12px 8px 16px; }
+  .wnow .place { font-size: 20px; font-weight: 600; text-shadow: none; }
+  .wnow .region, .wnow .cond { opacity: 1; color: #a0a5ab; }
+  .wnow .temp { text-shadow: none; }
+  .wday { padding-top: 8px; }
+  .wday .dn { font-size: 15px; font-weight: 500; letter-spacing: 0; }
+  .wday.we .dn, .wkh.we { color: inherit; }
+  .wday.today .dn { color: #4fc3f7; }
+  .wday .dd { font-size: 12px; }
+  .wday .hi { font-weight: 600; }
+  .wday .rn { font-size: 12px; color: #9fc6d8; }
+  /* week strip */
+  #weekH { margin: 8px 0; font-size: 18px; }
+  .wkday { margin-right: 8px; padding: 4px 8px; border-radius: 12px; }
+  .wkh { font-size: 12px; font-weight: 500; text-transform: none; color: #eceef0; padding: 0 0 4px; line-height: 16px; }
+  .wkh span { color: #7d8288; }
+  .wkday.today .wkh { color: #4fc3f7; }
+  .ev { border-radius: 4px; padding: 0 4px; line-height: 20px; margin-bottom: 4px; }
+  .ev.big { border-radius: 8px; padding: 12px 16px; margin-bottom: 8px; line-height: 1.3; }
+  .evdate { font-size: 15px; font-weight: 600; text-transform: none; margin: 16px 0 8px; }
+  .evmore { font-weight: 500; }
+  .wkbtn { border-radius: 8px; }
+  .wkbtn.list { font-weight: 500; }
+  /* cards */
+  #side { margin-left: 24px; }
+  .card { padding: 16px 20px; margin-bottom: 12px; border-radius: 16px; }
+  .card h3 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
+  .card h3 span { font-weight: 500; }
+  .mini { padding: 4px 0; }
+  .muted { font-size: 15px; }
+  .mini, .item, .td { border-color: rgba(255,255,255,.08); }
+  /* controls */
+  .btn { border-radius: 10px; font-weight: 500; padding: 12px 20px; }
+  .bigin { border-radius: 10px; border-width: 1px; padding: 12px 16px; }
+  .chip { border-radius: 10px; padding: 8px 16px; font-size: 16px; }
+  .chip.evdc { padding: 8px 12px; margin-right: 8px; }
+  .badge { top: 4px; background: #4fc3f7; color: #10222c; font-size: 13px; font-weight: 600; border-radius: 10px; min-width: 20px; height: 20px; line-height: 20px; }
+  /* lists and to-dos */
+  .item { padding: 12px 8px; }
+  .box { border-width: 2px; border-radius: 8px; }
+  .tdcol { padding: 12px 16px 8px; margin-right: 12px; }
+  .tdh { font-weight: 600; }
+  .tdh .av { margin-right: 8px; }
+  .td .box { margin-right: 12px; border-width: 2px; }
+  .td .who { font-weight: 600; }
+  .tdlater { font-size: 13px; font-weight: 500; text-transform: none; letter-spacing: 0; margin: 12px 0 4px; }
+  #quickEdit { font-weight: 500; }
+  /* notes */
+  .note { border-radius: 8px; padding: 12px 16px; color: #2a2a2a; }
+  .note .by { color: #6b6457; }
+  .note .by { left: 16px; right: 16px; bottom: 8px; }
+  /* timers */
+  .timer { padding: 12px 20px; }
+  .preset { border-radius: 12px; margin: 0 8px 8px 0; padding-top: 12px; }
+  .preset b { font-weight: 600; }
+  /* music and radio */
+  #mArt { border-radius: 16px; box-shadow: none; color: #7d8288; }
+  #mTitle { font-weight: 600; }
+  #mArtist { color: #a0a5ab; }
+  .mbar { height: 4px; border-radius: 2px; margin-top: 20px; }
+  .mbar div { height: 4px; background: #4fc3f7; }
+  .mbtn.big { background: #4fc3f7; color: #10222c; }
+  .mbtn.sm { font-weight: 500; }
+  .mbtn.onoff { background: #4a4e54; color: #4fc3f7; }
+  #mWho .person.sm.sel .av, .dev.on { border-color: #4fc3f7; }
+  .dev { border-radius: 12px; padding: 16px 20px; border-width: 2px; }
+  .dev .di { color: #a0a5ab; }
+  .station { border-radius: 16px; padding: 24px 32px; }
+  .station .sl { border-radius: 16px; color: #a0a5ab; }
+  .station .sn { font-weight: 600; }
+  /* overlays */
+  .panel { padding: 24px; }
+  .person { font-weight: 500; margin: 0 8px 12px 0; }
+  #toast { border-radius: 12px; padding: 12px 20px; }
+  #alarm button { font-weight: 600; }
   @media (max-width: 760px) {
     #top { height: 62px; padding: 0 14px; } #time { font-size: 32px; } #date { font-size: 14px; } #weather { font-size: 17px; }
     #home { -webkit-flex-direction: column; flex-direction: column; overflow-y: auto; -webkit-overflow-scrolling: touch; }
@@ -419,7 +509,7 @@
     <div class="fx mid" style="margin-bottom:14px">
       <h2 class="grow" style="margin:0">Notes wall</h2>
       <button id="newNote" class="btn">+ Write a note</button>
-      <button id="newDraw" class="btn" style="margin-left:10px;background:#5a6fd6">&#9999;&#65039; Draw</button>
+      <button id="newDraw" class="btn ghost" style="margin-left:12px" data-lico="pencil,20,Draw"></button>
     </div>
     <div class="grow scroll"><div id="wall" class="fx wrap"></div></div>
   </div>
@@ -429,9 +519,9 @@
     <div class="grow scroll" style="margin-right:22px">
       <div id="mWho" class="fx mid wrap"></div>
       <div id="mBox" class="fx">
-        <div id="mArt">&#127925;</div>
+        <div id="mArt" data-lico="music,72"></div>
         <div class="grow" style="margin-left:24px">
-          <div class="fx mid"><div class="muted grow" id="mDevice" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div><button class="btn ghost" data-m="devices" style="padding:8px 14px;font-size:16px;white-space:nowrap">&#128266; Play on&hellip;</button></div>
+          <div class="fx mid"><div class="muted grow" id="mDevice" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div><button class="btn ghost" data-m="devices" style="padding:8px 16px;font-size:16px;white-space:nowrap" data-lico="speaker,18,Play on…"></button></div>
           <div id="mTitle"></div>
           <div id="mArtist"></div>
           <div class="mbar"><div id="mBar"></div></div>
@@ -526,7 +616,7 @@
 (function () {
 'use strict';
 
-var VERSION = '32';   // keep in step with version.txt
+var VERSION = '33';   // keep in step with version.txt
 
 // ---------------- helpers ----------------
 function $(id) { return document.getElementById(id); }
@@ -801,7 +891,7 @@ function renderHome() {
   $('homeShop').innerHTML = open.length
     ? open.slice(0, 7).map(function (s) { return '<div class="mini">&bull; ' + esc(s.item) + '</div>'; }).join('') +
       (open.length > 7 ? '<div class="muted">+ ' + (open.length - 7) + ' more</div>' : '')
-    : '<div class="muted">Nothing on the list.</div>';
+    : '<div class="muted">Nothing on the list</div>';
 
   $('homeTimersCard').style.display = timers.length ? 'block' : 'none';
   $('homeTimers').innerHTML = timers.map(function (t) {
@@ -811,7 +901,7 @@ function renderHome() {
   // only show the notes card when there is a note; just say so, tap to read
   var n = newestNote(), cnt = state.notes.length;
   $('homeNoteCard').style.display = n ? 'block' : 'none';
-  if (n) $('homeNote').innerHTML = '<div style="font-size:18px"><span style="font-size:24px;vertical-align:middle">&#128221;</span> ' +
+  if (n) $('homeNote').innerHTML = '<div style="font-size:18px"><span style="color:#a0a5ab;margin-right:8px">' + lico('note', 22) + '</span>' +
     (cnt === 1 ? 'There is a note' : 'There are ' + cnt + ' notes') + ' on the wall</div>' +
     '<div class="muted" style="margin-top:2px">Newest' + esc(n.by ? ' from ' + n.by : '') + ', ' + ago(n.at) + ' &middot; tap to read</div>';
 }
@@ -997,7 +1087,7 @@ function tdRow(x, showWho) {
 function renderTodoHome() {
   var all = tdToday(null), open = all.filter(function (x) { return !x.st.done; }).length;
   $('bTodo').style.display = open ? 'block' : 'none'; $('bTodo').innerHTML = open;
-  $('todoCount').innerHTML = all.length ? (open ? open + ' left' : 'all done &#127881;') : '';
+  $('todoCount').innerHTML = all.length ? (open ? open + ' left' : 'all done') : '';
   var free = [], h = '';
   tdWhoOrder().forEach(function (name) {
     var list = tdToday(name);
@@ -1007,8 +1097,8 @@ function renderTodoHome() {
       '<div class="grow">' + esc(name) + '</div><div class="tdplus" data-tdadd="' + esc(name) + '">+</div></div>' +
       list.map(function (x) { return tdRow(x, false); }).join('') + '</div>';
   });
-  $('homeTd').innerHTML = h || '<div class="tdcol home" style="text-align:center;padding:30px 10px;font-size:20px;color:#888">Nothing to do today &#127881;</div>';
-  $('homeTdFree').innerHTML = h && free.length ? 'Nothing today for ' + free.map(esc).join(', ') + '.' : '';
+  $('homeTd').innerHTML = h || '<div class="tdcol home" style="text-align:center;padding:32px 12px;font-size:19px;color:#a0a5ab">Nothing to do today</div>';
+  $('homeTdFree').innerHTML = h && free.length ? 'Nothing today for ' + free.map(esc).join(', ') : '';
 }
 function renderTodo() {
   var today = todayStr();
@@ -1178,7 +1268,7 @@ function evListPanel(title, list, addDay, oneDay) {
     h += evChip(e, true);
   });
   overlay('<div class="panel" style="width:640px"><h2>' + esc(title) + '</h2>' +
-    '<div style="max-height:430px;overflow-y:auto;-webkit-overflow-scrolling:touch">' + (h || '<div class="muted" style="font-size:18px">Nothing on the calendar yet.</div>') + '</div>' +
+    '<div style="max-height:430px;overflow-y:auto;-webkit-overflow-scrolling:touch">' + (h || '<div class="muted" style="font-size:18px">Nothing on the calendar yet</div>') + '</div>' +
     '<div style="text-align:right;margin-top:14px"><button class="btn ghost" id="evAddHere">+ Add event</button>' +
     '<button class="btn" data-close style="margin-left:10px">Close</button></div></div>', function (el) {
     if (el.id && el.id.indexOf('evx_') === 0) { eventDetail(el.id.slice(4)); return; }
@@ -1268,6 +1358,27 @@ function ico(n, size) {
   for (var i = 0; i < bs.length; i++) { var a = bs[i].getAttribute('data-ic').split(','); bs[i].innerHTML = ico(a[0], +a[1]); }
 })();
 
+// simple line icons (one style, drawn in the text colour) in place of emoji
+var LICO = {
+  speaker: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>',
+  music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  note: '<path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5z"/><path d="M15 3v6h6"/>',
+  drop: '<path d="M12 21a6 6 0 0 0 6-6c0-1.7-.9-3.3-2.6-4.7S12.4 6.9 12 4.8c-.4 2.1-1.7 4.1-3.4 5.5S6 13.3 6 15a6 6 0 0 0 6 6z"/>',
+  pencil: '<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>',
+  radio: '<circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4"/><path d="M7.8 16.2a6 6 0 0 1 0-8.4"/><path d="M19.1 4.9a10 10 0 0 1 0 14.2"/><path d="M4.9 19.1a10 10 0 0 1 0-14.2"/>',
+  phone: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',
+  laptop: '<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>',
+  tv: '<rect x="2" y="7" width="20" height="13" rx="2"/><path d="m17 2-5 5-5-5"/>',
+  car: '<path d="M5 17H3v-5l2-5h14l2 5v5h-2"/><path d="M3 12h18"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><path d="M9.5 17h5"/>'
+};
+function lico(n, size) {
+  return '<svg class="lico" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + LICO[n] + '</svg>';
+}
+(function () {
+  var bs = document.querySelectorAll('[data-lico]');
+  for (var i = 0; i < bs.length; i++) { var a = bs[i].getAttribute('data-lico').split(','); bs[i].innerHTML = lico(a[0], +a[1]) + (a[2] ? ' ' + a[2] : ''); }
+})();
+
 // ---------------- app icons (flat rounded tiles, drawn so they stay sharp) ----------------
 var ICON_C = { cream: '#fff7e6', ink: '#3b4550', red: '#ef5350' };
 function iconTile(bg, edge, inner, light) {
@@ -1348,7 +1459,7 @@ function appIcon(name, size) {
 var NOTE_COLOURS = ['#fff3a8', '#ffd1dc', '#cfe8ff', '#d4f5c9', '#ffe0b2'];
 function renderNotes() {
   var notes = state.notes.slice().sort(function (a, b) { return b.at - a.at; });
-  if (!notes.length) { $('wall').innerHTML = '<div class="muted" style="padding:20px">No notes yet. Write one or draw something!</div>'; return; }
+  if (!notes.length) { $('wall').innerHTML = '<div class="muted" style="padding:20px">No notes yet. Write one or draw one</div>'; return; }
   $('wall').innerHTML = notes.map(function (n) {
     var by = '<div class="by">' + (n.by ? esc(n.by) + ' &middot; ' : '') + ago(n.at) + '</div>';
     if (n.kind === 'draw') return '<div class="note drawing" data-note="' + esc(n.id) + '"><canvas width="212" height="119" data-cv="' + esc(n.id) + '"></canvas>' + by + '</div>';
@@ -1509,7 +1620,7 @@ function renderTimers() {
     var left = t.end - now();
     return '<div class="timer fx mid' + (left <= 0 ? ' ring' : '') + '"><div class="tl">' + fmtLeft(left) + '</div><div class="tn grow">' + esc(t.name) +
       '</div><button class="btn ghost" data-plus="' + t.id + '">+1 min</button><button class="btn red" data-stop="' + t.id + '" style="margin-left:8px">Stop</button></div>';
-  }).join('') : '<div class="muted" style="margin-bottom:10px">No timers running.</div>';
+  }).join('') : '<div class="muted" style="margin-bottom:12px">No timers running</div>';
   $('presets').innerHTML = PRESETS.map(function (p) {
     return '<div class="preset" data-preset="' + esc(p[0]) + '|' + p[1] + '"><b>' + p[1] + ' min</b>' + esc(p[0]) + '</div>';
   }).join('');
@@ -1549,7 +1660,7 @@ function beep() {
 }
 var alarmOn = false, alarmTick = 0;
 function startAlarm(names) {
-  $('alarmTx').innerHTML = '&#9200; ' + esc(names) + (names.indexOf(',') > 0 ? ' are' : ' is') + ' done!';
+  $('alarmTx').innerHTML = esc(names) + (names.indexOf(',') > 0 ? ' are' : ' is') + ' done';
   $('alarm').className = 'col mid on';
   alarmOn = true;
   $('dim').style.display = 'none';
@@ -1623,7 +1734,7 @@ function spSwitch(who) {
 }
 function mmss(ms) { var s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ':' + pad(s % 60); }
 function artHtml(url, size) {
-  if (!url) return '&#127925;';
+  if (!url) return lico('music', 72);
   // if the secure image fails on the old iPad, try the plain-http copy once
   return '<img src="' + esc(url) + '" width="' + size + '" height="' + size + '" onerror="if(this.src.indexOf(\'https:\')===0){this.src=this.src.replace(\'https:\',\'http:\')}else{this.style.visibility=\'hidden\'}">';
 }
@@ -1678,7 +1789,7 @@ function renderMusic() {
     $('mLists').innerHTML = sp.lists.length ? sp.lists.map(function (l, i) {
       return '<div class="plist fx mid" data-list="' + i + '">' + (l.image ? artHtml(l.image, 54) : '<div class="ph"></div>') +
         '<div class="grow" style="overflow:hidden;white-space:nowrap;text-overflow:ellipsis">' + esc(l.name) + '</div></div>';
-    }).join('') : '<div class="muted">No playlists found.</div>';
+    }).join('') : '<div class="muted">No playlists found</div>';
     var imgs = $('mLists').querySelectorAll('img');
     for (var i = 0; i < imgs.length; i++) { imgs[i].style.width = '54px'; imgs[i].style.height = '54px'; imgs[i].style.borderRadius = '6px'; imgs[i].style.marginRight = '12px'; }
   }
@@ -1693,7 +1804,7 @@ function tickMusic() {
   $('mDur').innerHTML = st.duration ? mmss(st.duration) : '';
   $('mBar').style.width = st.duration ? (100 * pos / st.duration).toFixed(1) + '%' : '0';
 }
-var DEV_ICON = { Smartphone: '&#128241;', Computer: '&#128187;', Speaker: '&#128266;', TV: '&#128250;', Tablet: '&#128241;', CastAudio: '&#128266;', AVR: '&#128266;', Automobile: '&#128663;' };
+var DEV_ICON = { Smartphone: lico('phone', 28), Computer: lico('laptop', 28), Speaker: lico('speaker', 28), TV: lico('tv', 28), Tablet: lico('phone', 28), CastAudio: lico('speaker', 28), AVR: lico('speaker', 28), Automobile: lico('car', 28) };
 function pickDevice(thenPlayUri) {
   overlay('<div class="panel" style="width:600px"><h2>Play on&hellip;</h2><div id="devList" class="muted">Looking for devices&hellip;</div>' +
     '<div class="muted" style="margin-top:10px;font-size:15px">Don&rsquo;t see yours? Open the Spotify app on it first, then tap Refresh.</div>' +
@@ -1716,7 +1827,7 @@ function pickDevice(thenPlayUri) {
       var ds = r.devices || [];
       $('devList').innerHTML = ds.length ? ds.map(function (d) {
         return '<div class="dev fx mid' + (d.active ? ' on' : '') + '" data-dev="' + esc(d.id) + '" id="dev_' + esc(d.id) + '"><div class="di">' +
-          (DEV_ICON[d.type] || '&#127925;') + '</div><div class="grow">' + esc(d.name) + '</div>' + (d.active ? '<b style="color:#1db954">Playing</b>' : '') + '</div>';
+          (DEV_ICON[d.type] || lico('music', 28)) + '</div><div class="grow">' + esc(d.name) + '</div>' + (d.active ? '<b style="color:#1db954">Playing</b>' : '') + '</div>';
       }).join('') : esc(r.error || 'No devices found.');
     });
   }
@@ -1757,7 +1868,7 @@ setInterval(tickMusic, 1000);
 // preference; if one fails, the next is tried (the http copy helps if the iPad ever
 // stops trusting the secure one).
 var STATIONS = [
-  { id: 'smile', name: 'Smile 90.4FM', place: 'Cape Town', logo: '&#128522;',
+  { id: 'smile', name: 'Smile 90.4FM', place: 'Cape Town', logo: lico('radio', 48),
     urls: ['https://edge.iono.fm/xice/212_medium.aac', 'http://edge.iono.fm/xice/212_medium.aac'] }
 ];
 var radio = { el: null, st: null, urlIx: 0, status: '', retryT: null, wanted: false };
@@ -1938,11 +2049,11 @@ function renderForecast(d, c) {
     var a = d.time[i].split('-'), day = new Date(+a[0], +a[1] - 1, +a[2]), wd = day.getDay();
     var rain = d.precipitation_probability_max ? d.precipitation_probability_max[i] : 0;
     days += '<div class="wday' + (n === 0 ? ' today' : '') + (wd === 0 || wd === 6 ? ' we' : '') + '">' +
-      '<div class="dn">' + (n === 0 ? 'TODAY' : DAYS[wd].slice(0, 3).toUpperCase()) + '</div>' +
+      '<div class="dn">' + (n === 0 ? 'Today' : DAYS[wd].slice(0, 3)) + '</div>' +
       '<div class="dd">' + pad(day.getDate()) + '/' + pad(day.getMonth() + 1) + '</div>' +
       '<div class="ic">' + (wx(d.weather_code[i], 1, 40) || wx(2, 1, 40)) + '</div>' +
       '<div class="hi"><span class="lo">' + Math.round(d.temperature_2m_min[i]) + '&deg;</span> / ' + Math.round(d.temperature_2m_max[i]) + '&deg;' +
-      (rain >= 20 ? ' <span class="rn">&#128167;' + rain + '%</span>' : '') + '</div></div>';
+      (rain >= 20 ? ' <span class="rn">' + lico('drop', 13) + rain + '%</span>' : '') + '</div></div>';
     n++;
   }
   if (first < 0) { $('fc').innerHTML = ''; return; }
@@ -1964,7 +2075,7 @@ function loadWeather() {
       var rain = d.precipitation_probability_max ? d.precipitation_probability_max[0] : 0;
       $('weather').innerHTML = wx(c.weather_code, c.is_day, 30) + ' ' + Math.round(c.temperature_2m) + '&deg;' +
         '<small>&uarr;' + Math.round(d.temperature_2m_max[0]) + '&deg; &darr;' + Math.round(d.temperature_2m_min[0]) + '&deg;' +
-        (rain >= 20 ? ' &middot; &#9748; ' + rain + '%' : '') + '</small>';
+        (rain >= 20 ? ' &middot; ' + rain + '% rain' : '') + '</small>';
       renderForecast(d, c);
     } catch (e) {}
   };
